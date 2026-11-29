@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, ChevronRight, ChevronLeft, Star } from 'lucide-react';
 import { formatScore, getPoster } from '../utils/tierHelpers';
@@ -9,10 +9,12 @@ export default function ContextualHero({
   heroIndex,
   onNextHero,
   onPrevHero,
+  onSelectHeroIndex,
   onOpenModal,
   searchQuery,
   vaultMode = 'anime'
 }) {
+  const wheelLockRef = useRef(0);
   if (searchQuery && searchQuery.trim().length > 0) {
     return null;
   }
@@ -49,10 +51,26 @@ export default function ContextualHero({
       : null;
 
   const handleDragEnd = (event, info) => {
-    if (info.offset.x < -50) {
+    const swipedLeft = info.offset.x < -45 || info.velocity.x < -350;
+    const swipedRight = info.offset.x > 45 || info.velocity.x > 350;
+    if (swipedLeft) {
       onNextHero();
-    } else if (info.offset.x > 50 && onPrevHero) {
+    } else if (swipedRight && onPrevHero) {
       onPrevHero();
+    }
+  };
+
+  const handleWheel = (e) => {
+    if (!heroPool || heroPool.length <= 1) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 24) {
+      const now = Date.now();
+      if (now - wheelLockRef.current < 350) return;
+      wheelLockRef.current = now;
+      if (e.deltaX > 0) {
+        onNextHero();
+      } else if (onPrevHero) {
+        onPrevHero();
+      }
     }
   };
 
@@ -83,8 +101,10 @@ export default function ContextualHero({
       <motion.div
         drag="x"
         dragConstraints={{ left: 0, right: 0 }}
-        dragElastic={0.12}
+        dragElastic={0.14}
+        dragMomentum={false}
         onDragEnd={handleDragEnd}
+        onWheel={handleWheel}
         className="relative z-10 p-6 sm:p-8 lg:p-10 flex flex-col md:flex-row items-center md:items-start gap-8 lg:gap-10"
       >
         {/* Poster Frame */}
@@ -244,6 +264,46 @@ export default function ContextualHero({
               </div>
             )}
           </div>
+
+          {/* Segmented Snap Progress Indicator */}
+          {heroPool.length > 1 && (
+            <div className="w-full max-w-md pt-2">
+              {heroPool.length <= 24 ? (
+                <div className="flex items-center gap-1" role="tablist" aria-label="Слайды витрины">
+                  {heroPool.map((poolItem, idx) => {
+                    const isCurrent = idx === safeIndex;
+                    return (
+                      <button
+                        key={poolItem.id}
+                        type="button"
+                        onClick={() => onSelectHeroIndex && onSelectHeroIndex(idx)}
+                        title={poolItem.title}
+                        aria-label={`Слайд ${idx + 1}: ${poolItem.title}`}
+                        className={`h-1 flex-1 rounded-full transition-colors duration-150 cursor-pointer ${
+                          isCurrent
+                            ? isCinema
+                              ? 'bg-sky-400'
+                              : 'bg-amber-400'
+                            : 'bg-white/[0.1] hover:bg-white/[0.24]'
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="w-full h-1 rounded-full bg-white/[0.08] overflow-hidden">
+                  <motion.div
+                    initial={false}
+                    animate={{ scaleX: (safeIndex + 1) / heroPool.length }}
+                    transition={TRANSITION_FAST}
+                    className={`h-full w-full origin-left rounded-full ${
+                      isCinema ? 'bg-sky-400' : 'bg-amber-400'
+                    }`}
+                  />
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </motion.div>
     </section>

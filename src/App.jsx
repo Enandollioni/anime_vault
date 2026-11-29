@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef, useDeferredValue } from 'react';
-import { MotionConfig } from 'framer-motion';
+import { MotionConfig, motion, AnimatePresence } from 'framer-motion';
+import { TRANSITION_FAST } from './utils/motionTokens';
 import animeData from './data/animeData.json';
 import cinemaData from './data/cinemaData.json';
 import { TIER_CONFIG, CINEMA_TIER_CONFIG } from './utils/tierHelpers';
@@ -318,6 +319,14 @@ export default function App() {
       />
 
       {/* 2. Main Content View */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={`${vaultMode}-${currentView}`}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={TRANSITION_FAST}
+        >
       {currentView === 'catalog' ? (
         <main>
           {/* Opening Curtain: Cinematic Widescreen Hero */}
@@ -326,6 +335,7 @@ export default function App() {
             heroIndex={heroIndex}
             onNextHero={() => setHeroIndex((prev) => (prev + 1) % heroPool.length)}
             onPrevHero={() => setHeroIndex((prev) => (prev - 1 + heroPool.length) % heroPool.length)}
+            onSelectHeroIndex={(idx) => setHeroIndex(idx)}
             onOpenModal={(item) => setModalItem(item)}
             searchQuery={searchQuery}
             vaultMode={vaultMode}
@@ -387,28 +397,52 @@ export default function App() {
           </div>
 
           {/* Catalog Render (Grid vs List) */}
-          {filteredItems.length === 0 ? (
-            <div className="text-center py-20 text-slate-400 font-mono text-sm">
-              Ничего не найдено по заданным параметрам архива.
-            </div>
-          ) : viewMode === 'grid' ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-5">
-              {filteredItems.map((item) => (
-                <PosterCard
-                  key={item.id}
-                  item={item}
+          <AnimatePresence mode="wait">
+            {filteredItems.length === 0 ? (
+              <motion.div
+                key="empty"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={TRANSITION_FAST}
+                className="text-center py-20 text-ink-muted font-mono text-sm"
+              >
+                Ничего не найдено по заданным параметрам архива.
+              </motion.div>
+            ) : viewMode === 'grid' ? (
+              <motion.div
+                key="grid"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={TRANSITION_FAST}
+                className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-5"
+              >
+                {filteredItems.map((item) => (
+                  <PosterCard
+                    key={item.id}
+                    item={item}
+                    onOpenModal={(it) => setModalItem(it)}
+                    vaultMode={vaultMode}
+                  />
+                ))}
+              </motion.div>
+            ) : (
+              <motion.div
+                key="list"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={TRANSITION_FAST}
+              >
+                <EditorialIndexList
+                  items={filteredItems}
                   onOpenModal={(it) => setModalItem(it)}
                   vaultMode={vaultMode}
                 />
-              ))}
-            </div>
-          ) : (
-            <EditorialIndexList
-              items={filteredItems}
-              onOpenModal={(it) => setModalItem(it)}
-              vaultMode={vaultMode}
-            />
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </main>
       ) : (
         /* 3. Analytics & Curator's Ledger View */
@@ -434,6 +468,8 @@ export default function App() {
           vaultMode={vaultMode}
         />
       )}
+        </motion.div>
+      </AnimatePresence>
 
       {/* 4. Author's Salon Modal Reader with Arrow Navigation */}
       {modalItem && (

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Clock, Calendar, PieChart, Award, Star, Clapperboard } from 'lucide-react';
 import { getTasteStyle } from '../utils/tierHelpers';
-import { EASE_EDITORIAL, TRANSITION_ENTER } from '../utils/motionTokens';
+import { EASE_EDITORIAL, TRANSITION_ENTER, TRANSITION_FAST } from '../utils/motionTokens';
 import AnimatedNumber from './AnimatedNumber';
 
 export default function CuratorLedger({
@@ -220,11 +220,23 @@ export default function CuratorLedger({
             </div>
 
             <div className="flex items-center gap-3">
-              {activeBarYear && (
-                <div className="px-2.5 py-1 rounded-md bg-surface border border-hairline text-xs font-mono text-ink-primary">
-                  {activeBarYear} г.: <span className={isCinema ? 'text-sky-300' : 'text-amber-300'}>{yearCounts[activeBarYear] || 0}</span>
-                </div>
-              )}
+              <AnimatePresence mode="wait">
+                {activeBarYear && (
+                  <motion.div
+                    key={activeBarYear}
+                    initial={{ opacity: 0, y: 3 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -3 }}
+                    transition={TRANSITION_FAST}
+                    className="px-2.5 py-1 rounded-md bg-surface border border-hairline text-xs font-mono text-ink-primary"
+                  >
+                    {activeBarYear} г.:{' '}
+                    <span className={isCinema ? 'text-sky-300' : 'text-amber-300'}>
+                      {yearCounts[activeBarYear] || 0}
+                    </span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
               {selectedYear && (
                 <button
                   type="button"
