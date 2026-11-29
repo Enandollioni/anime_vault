@@ -135,13 +135,18 @@ export default function AuthorSalonModal({
     }
   };
 
-  // Format Review and Synopsis as clean paragraphs
+  // Format Review and Synopsis as clean paragraphs & subheadings
   const formatParagraphs = (txt) => {
     if (!txt || txt.trim().length === 0) return null;
     const paragraphs = txt.split('\n\n').filter((p) => p.trim().length > 0);
     return paragraphs
       .map((p) => {
-        const clean = p.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        const trimmed = p.trim();
+        if (trimmed.startsWith('### ')) {
+          const heading = trimmed.slice(4).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+          return `<h4 class="font-serif text-base sm:text-lg font-bold text-white pt-2 pb-1">${heading}</h4>`;
+        }
+        const clean = trimmed.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
         return `<p>${clean}</p>`;
       })
       .join('');
@@ -169,7 +174,7 @@ export default function AuthorSalonModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-          className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#0b0d13]/95 backdrop-blur-2xl border border-white/[0.08] shadow-[0_30px_90px_rgba(0,0,0,0.95)] p-6 sm:p-8 md:p-10 z-10 modal-scroll-lock"
+          className="relative w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden rounded-3xl bg-[#0b0d13]/95 backdrop-blur-2xl border border-white/[0.08] shadow-[0_30px_90px_rgba(0,0,0,0.95)] p-5 sm:p-8 md:p-10 z-10 modal-scroll-lock"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-title"
@@ -180,8 +185,8 @@ export default function AuthorSalonModal({
             style={{ background: ambientColor }}
           />
 
-          {/* Top Bar: Clean Flex Header (Metadata on left, Controls on right) */}
-          <div className="flex items-center justify-between gap-4 pb-4 mb-6 border-b border-white/[0.06] flex-wrap sm:flex-nowrap">
+          {/* Top Bar: Pinned Flex Header (Metadata on left, Controls on right) */}
+          <div className="flex items-center justify-between gap-4 pb-4 mb-5 border-b border-white/[0.06] flex-wrap sm:flex-nowrap shrink-0 relative z-10">
             {/* Metadata Line */}
             <div className="flex items-center gap-2 text-xs font-mono tracking-wider flex-wrap">
               <span className={`font-bold uppercase ${isCinema ? 'text-sky-400' : (isMasterpiece ? 'text-gold' : 'text-purple-400')}`}>
@@ -277,9 +282,9 @@ export default function AuthorSalonModal({
           </div>
 
           {/* Main 2-Column Monograph Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-8 md:gap-10 items-start">
-            {/* Left Column: Cover & Links */}
-            <div className="flex flex-col gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-[236px_1fr] gap-6 md:gap-9 flex-1 min-h-0 overflow-y-auto overflow-x-hidden md:overflow-hidden relative z-10 pr-1 md:pr-0">
+            {/* Left Column: Cover & Links (Pinned on desktop) */}
+            <div className="flex flex-col gap-3.5 md:h-full md:overflow-y-auto md:overflow-x-hidden md:pr-1">
               <div className="relative group mx-auto md:mx-0 w-52 md:w-full">
                 {/* Ambient glow behind cover */}
                 <div
@@ -310,13 +315,13 @@ export default function AuthorSalonModal({
               </div>
 
               {/* Action Links */}
-              <div className="flex flex-col gap-2.5">
+              <div className="flex flex-col gap-2">
                 {item.url_kinopoisk && (
                   <a
                     href={item.url_kinopoisk}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/20 hover:border-orange-500/40 text-xs font-mono text-orange-300 transition-all duration-200"
+                    className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/20 hover:border-orange-500/40 text-xs font-mono text-orange-300 transition-all duration-200"
                   >
                     <span>Искать на Кинопоиске</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -328,7 +333,7 @@ export default function AuthorSalonModal({
                     href={item.url_kinorium}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] hover:border-white/[0.15] text-xs font-mono text-slate-300 hover:text-white transition-all duration-200"
+                    className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] hover:border-white/[0.15] text-xs font-mono text-slate-300 hover:text-white transition-all duration-200"
                   >
                     <span>Открыть на Кинориуме</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -340,7 +345,7 @@ export default function AuthorSalonModal({
                     href={item.url_shikimori}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] hover:border-white/[0.15] text-xs font-mono text-slate-300 hover:text-white transition-all duration-200"
+                    className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] hover:border-white/[0.15] text-xs font-mono text-slate-300 hover:text-white transition-all duration-200"
                   >
                     <span>Открыть на Shikimori</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -352,7 +357,7 @@ export default function AuthorSalonModal({
                     href={item.url_animego}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] hover:border-white/[0.15] text-xs font-mono text-slate-300 hover:text-white transition-all duration-200"
+                    className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] hover:border-white/[0.15] text-xs font-mono text-slate-300 hover:text-white transition-all duration-200"
                   >
                     <span>Смотреть на AnimeGo</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -361,69 +366,74 @@ export default function AuthorSalonModal({
               </div>
             </div>
 
-            {/* Right Column: Title, Narrative Details & Curator Editor */}
-            <div className="flex flex-col gap-5">
-              {/* Title & Original */}
-              <div>
-                <h2 id="modal-title" className="font-serif text-2xl sm:text-3xl md:text-4xl font-black text-white tracking-tight leading-tight">
-                  {item.title}
-                </h2>
-                {item.title_orig && (
-                  <p className="font-serif italic text-slate-400 text-sm sm:text-base mt-1 font-light">
-                    {item.title_orig}
-                  </p>
+            {/* Right Column: Pinned Header (Title/Info/Tags) + Scrollable Thoughts/Editor */}
+            <div className="flex flex-col min-h-0 md:h-full">
+              {/* Pinned Upper Block: Title, Cast/Directors, Genres */}
+              <div className="flex flex-col gap-4 shrink-0 pb-4">
+                {/* Title & Original */}
+                <div>
+                  <h2 id="modal-title" className="font-serif text-2xl sm:text-3xl md:text-4xl font-black text-white tracking-tight leading-tight">
+                    {item.title}
+                  </h2>
+                  {item.title_orig && (
+                    <p className="font-serif italic text-slate-400 text-sm sm:text-base mt-1 font-light">
+                      {item.title_orig}
+                    </p>
+                  )}
+                </div>
+
+                {/* Directors, Actors & Countries (for cinema) */}
+                {isCinema && (
+                  <div className="flex flex-col gap-2 p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.06] text-xs font-mono">
+                    {Array.isArray(item.directors) && item.directors.length > 0 && (
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-slate-500 uppercase tracking-wider shrink-0">Режиссёр:</span>
+                        <span className="text-slate-200 font-semibold">{item.directors.join(', ')}</span>
+                      </div>
+                    )}
+                    {Array.isArray(item.actors) && item.actors.length > 0 && (
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-slate-500 uppercase tracking-wider shrink-0">В ролях:</span>
+                        <span className="text-slate-300">{item.actors.slice(0, 6).join(', ')}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center gap-4 text-slate-400 pt-1 border-t border-white/[0.04]">
+                      {Array.isArray(item.countries) && item.countries.length > 0 && (
+                        <span className="flex items-center gap-1.5">
+                          <Globe className="w-3.5 h-3.5 text-slate-500" />
+                          {item.countries.join(', ')}
+                        </span>
+                      )}
+                      {item.imdb_rating && (
+                        <span>IMDb: <strong className="text-white">{item.imdb_rating}</strong></span>
+                      )}
+                      {item.knrm_rating && (
+                        <span>Кинориум: <strong className="text-white">{item.knrm_rating}</strong></span>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Genres Line */}
+                {Array.isArray(item.genres) && item.genres.length > 0 && (
+                  <div className="flex items-center gap-1.5 flex-wrap pt-1">
+                    {item.genres.map((g) => (
+                      <span
+                        key={g}
+                        className="px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.06] text-[11px] font-mono text-slate-300"
+                      >
+                        {g}
+                      </span>
+                    ))}
+                  </div>
                 )}
               </div>
 
-              {/* Directors, Actors & Countries (for cinema) */}
-              {isCinema && (
-                <div className="flex flex-col gap-2 p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.06] text-xs font-mono">
-                  {Array.isArray(item.directors) && item.directors.length > 0 && (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-slate-500 uppercase tracking-wider shrink-0">Режиссёр:</span>
-                      <span className="text-slate-200 font-semibold">{item.directors.join(', ')}</span>
-                    </div>
-                  )}
-                  {Array.isArray(item.actors) && item.actors.length > 0 && (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-slate-500 uppercase tracking-wider shrink-0">В ролях:</span>
-                      <span className="text-slate-300">{item.actors.slice(0, 6).join(', ')}</span>
-                    </div>
-                  )}
-                  <div className="flex items-center gap-4 text-slate-400 pt-1 border-t border-white/[0.04]">
-                    {Array.isArray(item.countries) && item.countries.length > 0 && (
-                      <span className="flex items-center gap-1.5">
-                        <Globe className="w-3.5 h-3.5 text-slate-500" />
-                        {item.countries.join(', ')}
-                      </span>
-                    )}
-                    {item.imdb_rating && (
-                      <span>IMDb: <strong className="text-white">{item.imdb_rating}</strong></span>
-                    )}
-                    {item.knrm_rating && (
-                      <span>Кинориум: <strong className="text-white">{item.knrm_rating}</strong></span>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Genres Line */}
-              {Array.isArray(item.genres) && item.genres.length > 0 && (
-                <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                  {item.genres.map((g) => (
-                    <span
-                      key={g}
-                      className="px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.06] text-[11px] font-mono text-slate-300"
-                    >
-                      {g}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {/* 🛠️ CURATOR INLINE EDITOR PANEL */}
-              {isEditing ? (
-                <div className="mt-2 p-5 rounded-2xl bg-amber-500/[0.04] border border-amber-500/25 flex flex-col gap-4 text-xs font-mono shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
+              {/* Scrollable Lower Block: Curator Thoughts / Synopsis / Inline Editor */}
+              <div className="flex-1 min-h-0 md:overflow-y-auto overflow-x-hidden md:pr-3 border-t border-white/[0.08] pt-4 modal-scroll-lock">
+                {/* 🛠️ CURATOR INLINE EDITOR PANEL */}
+                {isEditing ? (
+                  <div className="p-5 rounded-2xl bg-amber-500/[0.04] border border-amber-500/25 flex flex-col gap-4 text-xs font-mono shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
                   <div className="flex items-center justify-between border-b border-amber-500/20 pb-3">
                     <div className="flex items-center gap-2 text-amber-300 font-bold uppercase tracking-wider">
                       <Edit3 className="w-4 h-4 text-amber-400" />
@@ -549,48 +559,49 @@ export default function AuthorSalonModal({
                     </div>
                   </div>
                 </div>
-              ) : (
-                /* Regular Display Mode */
-                <>
-                  {/* Review Prose (Curator Essay) */}
-                  {reviewHtml && (
-                    <div className="mt-2 pt-4 border-t border-white/[0.08]">
-                      <div className={`flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider mb-3 ${
-                        isCinema ? 'text-sky-400' : 'text-gold'
-                      }`}>
-                        <Feather className="w-3.5 h-3.5 stroke-[2.5]" />
-                        <span>Мысли и эссе куратора</span>
+                ) : (
+                  /* Regular Display Mode */
+                  <>
+                    {/* Review Prose (Curator Essay) */}
+                    {reviewHtml && (
+                      <div>
+                        <div className={`flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider mb-3 ${
+                          isCinema ? 'text-sky-400' : 'text-gold'
+                        }`}>
+                          <Feather className="w-3.5 h-3.5 stroke-[2.5]" />
+                          <span>Мысли и эссе куратора</span>
+                        </div>
+                        <div
+                          className="salon-prose text-slate-200 text-sm sm:text-base leading-relaxed space-y-3 font-sans"
+                          dangerouslySetInnerHTML={{ __html: reviewHtml }}
+                        />
                       </div>
-                      <div
-                        className="salon-prose text-slate-200 text-sm sm:text-base leading-relaxed space-y-3 font-sans"
-                        dangerouslySetInnerHTML={{ __html: reviewHtml }}
-                      />
-                    </div>
-                  )}
+                    )}
 
-                  {/* Official Synopsis Prose */}
-                  {synopsisHtml && (
-                    <div className={`mt-2 pt-4 ${reviewHtml ? 'border-t border-white/[0.04]' : 'border-t border-white/[0.08]'}`}>
-                      <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider mb-3 text-slate-400">
-                        <Film className="w-3.5 h-3.5 text-slate-500" />
-                        <span>Синопсис картины</span>
+                    {/* Official Synopsis Prose */}
+                    {synopsisHtml && (
+                      <div className={reviewHtml ? 'mt-4 pt-4 border-t border-white/[0.06]' : ''}>
+                        <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider mb-3 text-slate-400">
+                          <Film className="w-3.5 h-3.5 text-slate-500" />
+                          <span>Синопсис картины</span>
+                        </div>
+                        <div
+                          className="salon-prose text-slate-300 text-sm sm:text-base leading-relaxed space-y-3 font-sans"
+                          dangerouslySetInnerHTML={{ __html: synopsisHtml }}
+                        />
                       </div>
-                      <div
-                        className="salon-prose text-slate-300 text-sm sm:text-base leading-relaxed space-y-3 font-sans"
-                        dangerouslySetInnerHTML={{ __html: synopsisHtml }}
-                      />
-                    </div>
-                  )}
+                    )}
 
-                  {!reviewHtml && !synopsisHtml && (
-                    <div className="mt-2 pt-4 border-t border-white/[0.08]">
-                      <p className="font-serif italic text-slate-400 text-sm sm:text-base leading-relaxed">
-                        «Тайтл находится в основном реестре коллекции куратора. Полный текст критического эссе находится в стадии публикации.»
-                      </p>
-                    </div>
-                  )}
-                </>
-              )}
+                    {!reviewHtml && !synopsisHtml && (
+                      <div>
+                        <p className="font-serif italic text-slate-400 text-sm sm:text-base leading-relaxed">
+                          «Тайтл находится в основном реестре коллекции куратора. Полный текст критического эссе находится в стадии публикации.»
+                        </p>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
           </div>
         </motion.div>
