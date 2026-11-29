@@ -1,8 +1,6 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { Feather, Star } from 'lucide-react';
 import { formatScore, getPoster } from '../utils/tierHelpers';
-import { TRANSITION_LAYOUT } from '../utils/motionTokens';
 
 export default function PosterCard({ item, onOpenModal, vaultMode = 'anime' }) {
   const hasReview = Boolean(item.review && item.review.trim().length > 0);
@@ -10,9 +8,7 @@ export default function PosterCard({ item, onOpenModal, vaultMode = 'anime' }) {
   const isCinema = vaultMode === 'cinema';
 
   return (
-    <motion.article
-      layout
-      transition={TRANSITION_LAYOUT}
+    <article
       onClick={() => onOpenModal(item)}
       className="group relative cursor-pointer select-none poster-card-deferred flex flex-col transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99]"
     >
@@ -117,6 +113,6 @@ export default function PosterCard({ item, onOpenModal, vaultMode = 'anime' }) {
           )}
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }

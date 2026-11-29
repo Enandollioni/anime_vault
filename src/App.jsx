@@ -411,10 +411,10 @@ export default function App() {
               </motion.div>
             ) : viewMode === 'grid' ? (
               <motion.div
-                key="grid"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
+                key={`grid-${currentTier}-${currentGenre}-${currentType}-${selectedYear || 'all'}-${onlyReviews}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
                 transition={TRANSITION_FAST}
                 className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-5"
               >
@@ -429,10 +429,10 @@ export default function App() {
               </motion.div>
             ) : (
               <motion.div
-                key="list"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
+                key={`list-${currentTier}-${currentGenre}-${currentType}-${selectedYear || 'all'}-${onlyReviews}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
                 transition={TRANSITION_FAST}
               >
                 <EditorialIndexList
