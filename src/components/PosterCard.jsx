@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Feather, Star } from 'lucide-react';
 import { formatScore, getPoster } from '../utils/tierHelpers';
@@ -9,6 +9,16 @@ export default function PosterCard({ item, index = 0, onOpenModal, vaultMode = '
   const isMasterpiece = item.score >= 10.0;
   const isCinema = vaultMode === 'cinema';
   const enterDelay = Math.min(index * 0.018, 0.22);
+  const posterSrc = getPoster(item);
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const imgRef = useRef(null);
+
+  useEffect(() => {
+    setImgLoaded(false);
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setImgLoaded(true);
+    }
+  }, [posterSrc]);
 
   return (
     <motion.article
@@ -38,16 +48,28 @@ export default function PosterCard({ item, index = 0, onOpenModal, vaultMode = '
             : 'border-hairline group-hover:border-white/[0.22]'
         }`}
       >
+        {!imgLoaded && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-b from-white/[0.04] to-white/[0.01] animate-pulse"
+          />
+        )}
         <img
-          src={getPoster(item)}
+          ref={imgRef}
+          src={posterSrc}
           alt={item.title}
           loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
+          onLoad={() => setImgLoaded(true)}
           onError={(e) => {
             e.currentTarget.onerror = null;
             e.currentTarget.src = 'https://shikimori.one/assets/globals/missing_original.jpg';
+            setImgLoaded(true);
           }}
-          className="w-full h-full object-cover"
+          className={`w-full h-full object-cover transition-[opacity,transform,filter] duration-300 ease-out ${
+            imgLoaded ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-[1.03] blur-sm'
+          }`}
         />
 
         {/* Top-Right: Score Chip */}

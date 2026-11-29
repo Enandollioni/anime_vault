@@ -1,8 +1,7 @@
-import React, { useState, useMemo, useEffect, useRef, useDeferredValue } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useDeferredValue, Suspense, lazy } from 'react';
 import { MotionConfig, motion, AnimatePresence } from 'framer-motion';
 import { TRANSITION_FAST } from './utils/motionTokens';
 import animeData from './data/animeData.json';
-import cinemaData from './data/cinemaData.json';
 import { TIER_CONFIG, CINEMA_TIER_CONFIG } from './utils/tierHelpers';
 
 import Masthead from './components/Masthead';
@@ -10,8 +9,10 @@ import ContextualHero from './components/ContextualHero';
 import CurationBar from './components/CurationBar';
 import PosterCard from './components/PosterCard';
 import EditorialIndexList from './components/EditorialIndexList';
-import CuratorLedger from './components/CuratorLedger';
 import AuthorSalonModal from './components/AuthorSalonModal';
+import ScrollToTopButton from './components/ScrollToTopButton';
+
+const CuratorLedger = lazy(() => import('./components/CuratorLedger'));
 
 export default function App() {
   // 1. Initial State from URL params / hash
@@ -40,7 +41,32 @@ export default function App() {
   const [heroIndex, setHeroIndex] = useState(0);
 
   const [animeList, setAnimeList] = useState(animeData);
-  const [cinemaList, setCinemaList] = useState(cinemaData);
+  const [cinemaList, setCinemaList] = useState([]);
+  const [cinemaLoading, setCinemaLoading] = useState(false);
+
+  // Lazy-load cinema dataset only when Cinema Vault is activated
+  useEffect(() => {
+    if (vaultMode === 'cinema' && cinemaList.length === 0) {
+      let cancelled = false;
+      setCinemaLoading(true);
+      import('./data/cinemaData.json')
+        .then((mod) => {
+          if (cancelled) return;
+          const data = mod.default || [];
+          setCinemaList(data);
+          if (initialParams.mode === 'cinema' && initialParams.id) {
+            const found = data.find((a) => String(a.id) === String(initialParams.id));
+            if (found) setModalItem(found);
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setCinemaLoading(false);
+        });
+      return () => {
+        cancelled = true;
+      };
+    }
+  }, [vaultMode, cinemaList.length, initialParams.mode, initialParams.id]);
 
   // Active dataset & tier config
   const activeDataset = vaultMode === 'cinema' ? cinemaList : animeList;
@@ -115,14 +141,14 @@ export default function App() {
   const typeList = useMemo(() => {
     if (vaultMode !== 'cinema') return [];
     const counts = {};
-    cinemaData.forEach((item) => {
+    cinemaList.forEach((item) => {
       const t = item.type || 'Фильм';
       counts[t] = (counts[t] || 0) + 1;
     });
     return Object.entries(counts)
       .sort((a, b) => b[1] - a[1])
       .map(([name, count]) => ({ name, count }));
-  }, [vaultMode]);
+  }, [vaultMode, cinemaList]);
 
   // 5. Dynamic Contextual Hero Pool
   const heroPool = useMemo(() => {
@@ -277,14 +303,14 @@ export default function App() {
       if (!id) {
         setModalItem(null);
       } else {
-        const dataset = mode === 'cinema' ? cinemaData : animeData;
+        const dataset = mode === 'cinema' ? cinemaList : animeList;
         const found = dataset.find((a) => String(a.id) === String(id));
         if (found) setModalItem(found);
       }
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  }, [animeList, cinemaList]);
 
   // 9. Global Keyboard Shortcuts (/ to focus search)
   useEffect(() => {
@@ -314,8 +340,8 @@ export default function App() {
         stats={stats}
         vaultMode={vaultMode}
         setVaultMode={handleSetVaultMode}
-        animeCount={animeData.length}
-        cinemaCount={cinemaData.length}
+        animeCount={animeList.length}
+        cinemaCount={cinemaList.length > 0 ? cinemaList.length : undefined}
       />
 
       {/* 2. Main Content View */}
@@ -398,7 +424,18 @@ export default function App() {
 
           {/* Catalog Render (Grid vs List) */}
           <AnimatePresence mode="wait">
-            {filteredItems.length === 0 ? (
+            {vaultMode === 'cinema' && cinemaLoading && activeDataset.length === 0 ? (
+              <motion.div
+                key="cinema-loading"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={TRANSITION_FAST}
+                className="py-20 text-center rounded-xl bg-surface-card border border-hairline"
+              >
+                <p className="font-mono text-xs text-ink-muted">Загрузка архива Кино…</p>
+              </motion.div>
+            ) : filteredItems.length === 0 ? (
               <motion.div
                 key="empty"
                 initial={{ opacity: 0 }}
@@ -447,27 +484,50 @@ export default function App() {
         </main>
       ) : (
         /* 3. Analytics & Curator's Ledger View */
-        <CuratorLedger
-          allAnime={activeDataset}
-          selectedYear={selectedYear}
-          setSelectedYear={setSelectedYear}
-          onSelectGenre={(genre) => {
-            setCurrentGenre(genre);
-            setCurrentView('catalog');
-            setHeroIndex(0);
-          }}
-          onSelectYear={(yr) => {
-            setSelectedYear(yr);
-            setCurrentView('catalog');
-            setHeroIndex(0);
-          }}
-          onSelectDirector={(director) => {
-            setSearchQuery(director);
-            setCurrentView('catalog');
-            setHeroIndex(0);
-          }}
-          vaultMode={vaultMode}
-        />
+        <Suspense
+          fallback={
+            <div className="py-20 text-center rounded-xl bg-surface-card border border-hairline my-6">
+              <p className="font-mono text-xs text-ink-muted">Загрузка аналитики…</p>
+            </div>
+          }
+        >
+          <CuratorLedger
+            allAnime={activeDataset}
+            selectedYear={selectedYear}
+            setSelectedYear={setSelectedYear}
+            onSelectGenre={(genre) => {
+              setCurrentGenre(genre);
+              setCurrentView('catalog');
+              setHeroIndex(0);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onSelectYear={(yr) => {
+              setSelectedYear(yr);
+              setCurrentView('catalog');
+              setHeroIndex(0);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onSelectDirector={(director) => {
+              setSearchQuery(director);
+              setCurrentView('catalog');
+              setHeroIndex(0);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onSelectTier={(tierKey) => {
+              setCurrentTier(tierKey);
+              setCurrentView('catalog');
+              setHeroIndex(0);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onSelectType={(typeName) => {
+              setCurrentType(typeName);
+              setCurrentView('catalog');
+              setHeroIndex(0);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            vaultMode={vaultMode}
+          />
+        </Suspense>
       )}
         </motion.div>
       </AnimatePresence>
@@ -486,10 +546,13 @@ export default function App() {
         />
       )}
 
+      <ScrollToTopButton vaultMode={vaultMode} />
+
       {/* 5. Minimalist Colophon Footer */}
       <footer className="mt-16 pt-6 border-t border-hairline flex items-center justify-between text-xs font-mono text-ink-muted flex-wrap gap-4">
         <div>
-          Dual Archive · Anime Vault ({animeData.length}) &amp; Cinema Vault ({cinemaData.length})
+          Dual Archive · Anime Vault ({animeList.length}) &amp; Cinema Vault
+          {cinemaList.length > 0 ? ` (${cinemaList.length})` : ''}
         </div>
         <div>
           Куратор: <span className="text-ink-secondary">Enandollioni</span>

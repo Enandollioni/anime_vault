@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Clock, Calendar, PieChart, Award, Star, Clapperboard } from 'lucide-react';
+import { Clock, Calendar, PieChart, Award, Star, Clapperboard, ArrowUpRight } from 'lucide-react';
 import { getTasteStyle } from '../utils/tierHelpers';
 import { EASE_EDITORIAL, TRANSITION_ENTER, TRANSITION_FAST } from '../utils/motionTokens';
 import AnimatedNumber from './AnimatedNumber';
@@ -12,6 +12,8 @@ export default function CuratorLedger({
   onSelectGenre,
   onSelectYear,
   onSelectDirector,
+  onSelectTier,
+  onSelectType,
   vaultMode = 'anime'
 }) {
   const isCinema = vaultMode === 'cinema';
@@ -111,12 +113,12 @@ export default function CuratorLedger({
       .map(([label, count]) => ({ label, count }));
   } else {
     breakdownData = [
-      { label: isCinema ? 'Шедевры 10' : 'Пантеон 10.xx', count: allAnime.filter((a) => a.score >= 10.0).length },
-      { label: isCinema ? 'Выдающиеся 9' : 'Выдающиеся 9.x', count: allAnime.filter((a) => a.score >= 9.0 && a.score < 10.0).length },
-      { label: isCinema ? 'Золотой фонд 8' : 'Золотой фонд 8.x', count: allAnime.filter((a) => a.score >= 8.0 && a.score < 9.0).length },
-      { label: isCinema ? 'Хорошие 7' : 'Хорошие 7.x', count: allAnime.filter((a) => a.score >= 7.0 && a.score < 8.0).length },
-      { label: 'Средние 5–6', count: allAnime.filter((a) => a.score >= 5.0 && a.score < 7.0).length },
-      { label: 'Архив 1–4', count: allAnime.filter((a) => a.score > 0 && a.score < 5.0).length }
+      { label: isCinema ? 'Шедевры 10' : 'Пантеон 10.xx', tierKey: 'S+', count: allAnime.filter((a) => a.score >= 10.0).length },
+      { label: isCinema ? 'Выдающиеся 9' : 'Выдающиеся 9.x', tierKey: 'S', count: allAnime.filter((a) => a.score >= 9.0 && a.score < 10.0).length },
+      { label: isCinema ? 'Золотой фонд 8' : 'Золотой фонд 8.x', tierKey: 'A', count: allAnime.filter((a) => a.score >= 8.0 && a.score < 9.0).length },
+      { label: isCinema ? 'Хорошие 7' : 'Хорошие 7.x', tierKey: 'B', count: allAnime.filter((a) => a.score >= 7.0 && a.score < 8.0).length },
+      { label: 'Средние 5–6', tierKey: 'C', count: allAnime.filter((a) => a.score >= 5.0 && a.score < 7.0).length },
+      { label: 'Архив 1–4', tierKey: 'D', count: allAnime.filter((a) => a.score > 0 && a.score < 5.0).length }
     ];
   }
 
@@ -322,7 +324,7 @@ export default function CuratorLedger({
                 <PieChart className="w-4 h-4 stroke-[1.5] text-ink-secondary" />
                 Структура
               </h2>
-              <p className="text-xs text-ink-muted mt-0.5">Доли по категориям</p>
+              <p className="text-xs text-ink-muted mt-0.5">Доли по категориям · Клик для перехода</p>
             </div>
 
             <div className="flex items-center gap-1 p-1 rounded-lg bg-surface border border-hairline text-xs">
@@ -364,32 +366,49 @@ export default function CuratorLedger({
             </div>
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1.5">
             {breakdownData.map((d, idx) => {
               const pct = breakdownTotal > 0 ? Math.round((d.count / breakdownTotal) * 100) : 0;
               const isLead = idx === 0;
+              const handleRowClick = () => {
+                if (donutMode === 'genres' && onSelectGenre) {
+                  onSelectGenre(d.label);
+                } else if (donutMode === 'types' && onSelectType) {
+                  onSelectType(d.label);
+                } else if (donutMode === 'tiers' && d.tierKey && onSelectTier) {
+                  onSelectTier(d.tierKey);
+                }
+              };
 
               return (
-                <div key={d.label} className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-ink-primary truncate">{d.label}</span>
+                <button
+                  key={d.label}
+                  type="button"
+                  onClick={handleRowClick}
+                  className="group w-full text-left flex flex-col gap-1.5 rounded-lg px-2 py-1.5 -mx-2 hover:bg-surface-raised/80 transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-white/25"
+                >
+                  <div className="flex items-center justify-between text-xs gap-2 w-full">
+                    <span className="text-ink-primary truncate flex items-center gap-1 group-hover:text-white transition-colors">
+                      {d.label}
+                      <ArrowUpRight className="w-3 h-3 stroke-[1.5] opacity-0 -translate-x-0.5 group-hover:opacity-75 group-hover:translate-x-0 transition-all duration-150 shrink-0" />
+                    </span>
                     <span className="font-mono text-ink-muted shrink-0">
                       <span className="text-ink-primary font-medium">{d.count}</span> ({pct}%)
                     </span>
                   </div>
                   <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${
+                      className={`h-full rounded-full transition-opacity duration-150 ${
                         isLead
                           ? isCinema
                             ? 'bg-sky-400'
                             : 'bg-amber-400'
-                          : 'bg-white/[0.22]'
+                          : 'bg-white/[0.22] group-hover:bg-white/[0.36]'
                       }`}
                       style={{ width: `${Math.max(2, pct)}%` }}
                     />
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
