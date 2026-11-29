@@ -1,16 +1,30 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Feather, Star } from 'lucide-react';
 import { formatScore, getPoster } from '../utils/tierHelpers';
+import { EASE_EDITORIAL, TRANSITION_LAYOUT } from '../utils/motionTokens';
 
-export default function PosterCard({ item, onOpenModal, vaultMode = 'anime' }) {
+export default function PosterCard({ item, index = 0, onOpenModal, vaultMode = 'anime' }) {
   const hasReview = Boolean(item.review && item.review.trim().length > 0);
   const isMasterpiece = item.score >= 10.0;
   const isCinema = vaultMode === 'cinema';
+  const enterDelay = Math.min(index * 0.018, 0.22);
 
   return (
-    <article
+    <motion.article
+      layout="position"
+      initial={{ opacity: 0, y: 12, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      whileHover={{ y: -3 }}
+      whileTap={{ scale: 0.985 }}
+      transition={{
+        layout: TRANSITION_LAYOUT,
+        opacity: { duration: 0.22, delay: enterDelay, ease: EASE_EDITORIAL },
+        y: { duration: 0.26, delay: enterDelay, ease: EASE_EDITORIAL },
+        scale: { duration: 0.26, delay: enterDelay, ease: EASE_EDITORIAL },
+      }}
       onClick={() => onOpenModal(item)}
-      className="group relative cursor-pointer select-none poster-card-deferred flex flex-col transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99]"
+      className="group relative cursor-pointer select-none poster-card-deferred flex flex-col"
     >
       {/* Poster Frame */}
       <div
@@ -113,6 +127,6 @@ export default function PosterCard({ item, onOpenModal, vaultMode = 'anime' }) {
           )}
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }
