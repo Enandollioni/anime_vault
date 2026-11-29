@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Clock, Calendar, PieChart, Award, Star, Clapperboard } from 'lucide-react';
 import { getTasteStyle } from '../utils/tierHelpers';
-import { TRANSITION_ENTER } from '../utils/motionTokens';
+import { EASE_EDITORIAL, TRANSITION_ENTER } from '../utils/motionTokens';
+import AnimatedNumber from './AnimatedNumber';
 
 export default function CuratorLedger({
   allAnime,
@@ -73,16 +74,16 @@ export default function CuratorLedger({
 
   // Watch Time Calculations
   let totalHours = 2345;
-  let totalDays = '97.7';
+  let totalDaysNum = 97.7;
   let totalItemsCount = 5829;
-  let avgDuration = '~24 мин';
+  let avgMinutes = 24;
 
   if (isCinema) {
     const totalMinutes = allAnime.reduce((acc, a) => acc + (a.runtime || a.duration || 108), 0);
     totalHours = Math.round(totalMinutes / 60);
-    totalDays = (totalHours / 24).toFixed(1);
+    totalDaysNum = Number((totalHours / 24).toFixed(1));
     totalItemsCount = allAnime.length;
-    avgDuration = `~${Math.round(totalMinutes / Math.max(1, allAnime.length))} мин`;
+    avgMinutes = Math.round(totalMinutes / Math.max(1, allAnime.length));
   }
 
   // Structure breakdown data
@@ -132,10 +133,10 @@ export default function CuratorLedger({
             <Clock className="w-4 h-4 stroke-[1.5]" />
           </div>
           <div className="font-mono text-3xl font-semibold text-ink-primary tracking-tight">
-            {totalHours.toLocaleString('ru-RU')} <span className="text-base font-normal text-ink-secondary">ч</span>
+            <AnimatedNumber value={totalHours} /> <span className="text-base font-normal text-ink-secondary">ч</span>
           </div>
           <div className={`text-xs font-mono ${isCinema ? 'text-sky-400' : 'text-amber-400'}`}>
-            ≈ {totalDays} суток просмотра
+            ≈ <AnimatedNumber value={totalDaysNum} decimals={1} /> суток просмотра
           </div>
         </div>
 
@@ -145,7 +146,7 @@ export default function CuratorLedger({
             <Clapperboard className="w-4 h-4 stroke-[1.5]" />
           </div>
           <div className="font-mono text-3xl font-semibold text-ink-primary tracking-tight">
-            {totalItemsCount.toLocaleString('ru-RU')}
+            <AnimatedNumber value={totalItemsCount} />
           </div>
           <div className="text-xs text-ink-muted">
             {isCinema ? 'Фильмы, сериалы и анимация' : 'Без учёта повторных просмотров'}
@@ -158,7 +159,7 @@ export default function CuratorLedger({
             <Award className="w-4 h-4 stroke-[1.5]" />
           </div>
           <div className={`font-mono text-3xl font-semibold tracking-tight ${isCinema ? 'text-sky-300' : 'text-amber-300'}`}>
-            {avgDuration}
+            ~<AnimatedNumber value={avgMinutes} /> мин
           </div>
           <div className="text-xs text-ink-muted">
             На одну единицу каталога
@@ -245,7 +246,7 @@ export default function CuratorLedger({
               <div className="border-t border-dashed border-white/[0.05]" />
             </div>
 
-            {yearsAsc.map((yr) => {
+            {yearsAsc.map((yr, idx) => {
               const count = yearCounts[yr];
               const pct = Math.max(4, Math.round((count / maxYearCount) * 100));
               const isSelected = selectedYear === yr;
@@ -268,16 +269,24 @@ export default function CuratorLedger({
                   title={`${yr} г. — ${count} работ`}
                   className="group relative flex-1 min-w-[10px] h-full flex flex-col justify-end items-center cursor-pointer focus:outline-none"
                 >
-                  <div
-                    className={`w-full rounded-t-sm transition-[background-color,opacity] duration-150 ${
-                      isHighlight
-                        ? isCinema
-                          ? 'bg-sky-400'
-                          : 'bg-amber-400'
-                        : 'bg-white/[0.18] hover:bg-white/[0.35]'
-                    }`}
-                    style={{ height: `${pct}%` }}
-                  />
+                  <div className="w-full flex items-end" style={{ height: `${pct}%` }}>
+                    <motion.div
+                      initial={{ scaleY: 0 }}
+                      animate={{ scaleY: 1 }}
+                      transition={{
+                        duration: 0.34,
+                        delay: Math.min(idx * 0.01, 0.22),
+                        ease: EASE_EDITORIAL
+                      }}
+                      className={`w-full h-full origin-bottom rounded-t-sm transition-colors duration-150 ${
+                        isHighlight
+                          ? isCinema
+                            ? 'bg-sky-400'
+                            : 'bg-amber-400'
+                          : 'bg-white/[0.18] hover:bg-white/[0.35]'
+                      }`}
+                    />
+                  </div>
                 </button>
               );
             })}
