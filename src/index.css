@@ -3,118 +3,115 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --bg-canvas: #090b10;
+    --bg-surface: #0f1219;
+    --bg-card: #141822;
+    --bg-raised: #1b202d;
+    --border-hairline: rgba(238, 240, 245, 0.08);
+    --border-hairline-strong: rgba(238, 240, 245, 0.16);
+    --text-primary: #eef0f5;
+    --text-secondary: #a3a9b8;
+    --text-muted: #7a8296;
+    --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Default Anime Mode (OKLCH Amber) */
+    --accent: oklch(0.78 0.16 75);
+    --accent-soft: oklch(0.78 0.16 75 / 0.12);
+    --accent-border: oklch(0.78 0.16 75 / 0.32);
+    --accent-text: #fbbf24;
+  }
+
+  .mode-anime {
+    --accent: oklch(0.78 0.16 75);
+    --accent-soft: oklch(0.78 0.16 75 / 0.12);
+    --accent-border: oklch(0.78 0.16 75 / 0.32);
+    --accent-text: #fbbf24;
+  }
+
+  .mode-cinema {
+    --accent: oklch(0.74 0.14 235);
+    --accent-soft: oklch(0.74 0.14 235 / 0.12);
+    --accent-border: oklch(0.74 0.14 235 / 0.32);
+    --accent-text: #38bdf8;
+  }
+
   body {
-    background-color: #07080b;
-    color: #f1f5f9;
-    min-height: 100vh;
-    transition: background-color 0.6s ease, background-image 0.6s ease;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  body.mode-anime {
-    background-color: #07080b;
-    background-image: 
-      radial-gradient(ellipse 90% 60% at 50% -15%, rgba(245, 158, 11, 0.06), transparent 70%),
-      radial-gradient(circle at 10% 20%, rgba(168, 85, 247, 0.04), transparent 45%),
-      radial-gradient(circle at 90% 40%, rgba(56, 189, 248, 0.03), transparent 45%);
+  /* Tabular numerals for scores, counts, and ledger figures */
+  .font-mono,
+  [data-tabular="true"] {
+    font-variant-numeric: tabular-nums;
   }
 
-  body.mode-cinema {
-    background-color: #05070a;
-    background-image: 
-      radial-gradient(ellipse 90% 60% at 50% -15%, rgba(56, 189, 248, 0.09), transparent 70%),
-      radial-gradient(circle at 12% 25%, rgba(99, 102, 241, 0.06), transparent 50%),
-      radial-gradient(circle at 88% 35%, rgba(14, 165, 233, 0.05), transparent 50%),
-      radial-gradient(ellipse 70% 40% at 50% 90%, rgba(245, 158, 11, 0.02), transparent 60%);
-  }
-
-  /* Universal Custom Scrollbars (AniWids / Sleek Cinema) */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
-  }
-
+  /* Custom architectural scrollbars */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
-
   ::-webkit-scrollbar-track {
     background: transparent;
   }
-
   ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.14);
-    border-radius: 9999px;
-    border: 1px solid rgba(0, 0, 0, 0.25);
-    transition: background 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    background: rgba(238, 240, 245, 0.12);
+    border-radius: 3px;
   }
-
-  body.mode-anime ::-webkit-scrollbar-thumb:hover {
-    background: #a855f7 !important;
-    box-shadow: 0 0 14px rgba(168, 85, 247, 0.7) !important;
-  }
-
-  body.mode-cinema ::-webkit-scrollbar-thumb:hover {
-    background: #38bdf8 !important;
-    box-shadow: 0 0 14px rgba(56, 189, 248, 0.7) !important;
-  }
-
-  ::-webkit-scrollbar-corner {
-    background: transparent;
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(238, 240, 245, 0.24);
   }
 }
 
-/* 35mm Subtle Film Grain Texture Overlay */
-.film-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
-}
-
-/* Defer Rendering Heavy Content (Modern Web Guidance: defer-rendering-heavy-content) */
-.poster-card-deferred {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 340px;
-}
-
-/* Prevent Page Scroll Under Modal Dialog (Modern Web Guidance: prevent-page-scroll-under-modal-dialog) */
-.modal-scroll-lock {
+/* Native <dialog> top-layer scroll containment (modern-web-guidance) */
+dialog:modal {
   overscroll-behavior: contain;
 }
-
-.modal-backdrop-lock {
+dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
-/* Skeleton Shimmer */
-@keyframes skeletonShimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+/* Performance optimization for 440+ poster cards */
+.poster-card-deferred {
+  content-visibility: auto;
+  contain-intrinsic-size: 200px 340px;
 }
 
-.shimmer-bg {
-  background: linear-gradient(110deg, #090b10 8%, #141722 18%, #090b10 33%);
-  background-size: 200% 100%;
-  animation: skeletonShimmer 1.8s infinite linear;
+/* Editorial transitions */
+.editorial-transition {
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-editorial);
 }
 
-/* Editorial Monograph Reading Style */
-.salon-prose {
-  color: #e2e8f0;
-  font-size: 1.05rem;
-  line-height: 1.85;
-  letter-spacing: -0.01em;
+/* Lock page scroll behind open modal */
+html.modal-scroll-lock,
+body.modal-scroll-lock {
+  overflow: hidden !important;
+  overscroll-behavior: none;
 }
 
+/* Salon essay typography */
 .salon-prose p {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
+  line-height: 1.72;
+  color: #cbd5e1;
 }
-
+.salon-prose p:last-child {
+  margin-bottom: 0;
+}
 .salon-prose strong {
-  color: #ffffff;
+  color: #eef0f5;
   font-weight: 600;
 }
-
-.salon-prose em {
-  color: #cbd5e1;
-  font-style: italic;
+.salon-prose blockquote {
+  border-left: 2px solid var(--accent-border);
+  padding-left: 1rem;
+  color: var(--text-secondary);
+  margin: 1rem 0;
 }

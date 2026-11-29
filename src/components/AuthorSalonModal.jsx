@@ -16,6 +16,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { formatScore, getPoster } from '../utils/tierHelpers';
+import { TRANSITION_ENTER } from '../utils/motionTokens';
 
 export default function AuthorSalonModal({
   item,
@@ -170,55 +171,49 @@ export default function AuthorSalonModal({
         {/* Modal Monograph Dialog */}
         <motion.div
           ref={modalRef}
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-          className="relative w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden rounded-3xl bg-[#0b0d13]/95 backdrop-blur-2xl border border-white/[0.08] shadow-[0_30px_90px_rgba(0,0,0,0.95)] p-5 sm:p-8 md:p-10 z-10 modal-scroll-lock"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 12 }}
+          transition={TRANSITION_ENTER}
+          className="relative w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden rounded-2xl bg-surface-card border border-hairline shadow-panel p-5 sm:p-7 md:p-8 z-10 modal-scroll-lock"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-title"
         >
-          {/* Subtle ambient light inside modal */}
-          <div
-            className="absolute -top-32 -right-32 w-96 h-96 rounded-full opacity-15 filter blur-3xl pointer-events-none"
-            style={{ background: ambientColor }}
-          />
-
           {/* Top Bar: Pinned Flex Header (Metadata on left, Controls on right) */}
-          <div className="flex items-center justify-between gap-4 pb-4 mb-5 border-b border-white/[0.06] flex-wrap sm:flex-nowrap shrink-0 relative z-10">
+          <div className="flex items-center justify-between gap-4 pb-4 mb-5 border-b border-hairline flex-wrap sm:flex-nowrap shrink-0 relative z-10">
             {/* Metadata Line */}
-            <div className="flex items-center gap-2 text-xs font-mono tracking-wider flex-wrap">
-              <span className={`font-bold uppercase ${isCinema ? 'text-sky-400' : (isMasterpiece ? 'text-gold' : 'text-purple-400')}`}>
+            <div className="flex items-center gap-2 text-xs font-mono flex-wrap">
+              <span className={`font-medium ${isCinema ? 'text-sky-400' : (isMasterpiece ? 'text-amber-400' : 'text-purple-300')}`}>
                 {isCinema
-                  ? (isMasterpiece ? 'ШЕДЕВР КИНЕМАТОГРАФА' : `ТИР ${isEditing ? calcComputedTier(editScore) : item.tier || 'A'}`)
-                  : (isMasterpiece ? 'ШЕДЕВР ПАНТЕОНА' : `ТИР ${isEditing ? calcComputedTier(editScore) : item.tier || 'A'}`)}
+                  ? (isMasterpiece ? 'Шедевр кинематографа' : `Тир ${isEditing ? calcComputedTier(editScore) : item.tier || 'A'}`)
+                  : (isMasterpiece ? 'Пантеон куратора' : `Тир ${isEditing ? calcComputedTier(editScore) : item.tier || 'A'}`)}
               </span>
-              <span className="text-slate-600">•</span>
-              <span className="text-slate-400">
-                {(isEditing ? editStatus : item.status) === 'completed' ? 'ПРОСМОТРЕНО' : 'В ПЛАНАХ'}
+              <span className="text-ink-muted">·</span>
+              <span className="text-ink-secondary">
+                {(isEditing ? editStatus : item.status) === 'completed' ? 'Просмотрено' : 'В планах'}
               </span>
               {item.year && (
                 <>
-                  <span className="text-slate-600">•</span>
-                  <span className="text-slate-400">{item.year} Г.</span>
+                  <span className="text-ink-muted">·</span>
+                  <span className="text-ink-secondary">{item.year} г.</span>
                 </>
               )}
               {item.runtime ? (
                 <>
-                  <span className="text-slate-600">•</span>
-                  <span className="text-slate-400">{item.runtime} МИН.</span>
+                  <span className="text-ink-muted">·</span>
+                  <span className="text-ink-secondary">{item.runtime} мин</span>
                 </>
               ) : item.episodes ? (
                 <>
-                  <span className="text-slate-600">•</span>
-                  <span className="text-slate-400">{item.episodes} ЭП.</span>
+                  <span className="text-ink-muted">·</span>
+                  <span className="text-ink-secondary">{item.episodes} эп.</span>
                 </>
               ) : null}
               {item.age_limit && (
                 <>
-                  <span className="text-slate-600">•</span>
-                  <span className="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/30 text-rose-400 font-bold text-[10px]">
+                  <span className="text-ink-muted">·</span>
+                  <span className="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/30 text-rose-300 font-medium text-[11px]">
                     {item.age_limit}
                   </span>
                 </>
@@ -229,54 +224,58 @@ export default function AuthorSalonModal({
             <div className="flex items-center gap-2 shrink-0 ml-auto">
               {isLocal && (
                 <button
+                  type="button"
                   onClick={() => setIsEditing(!isEditing)}
-                  className={`px-3 py-1.5 rounded-full border text-xs font-mono font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+                  className={`h-8 px-3 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
                     isEditing
-                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.25)]'
-                      : 'bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 hover:text-white border-white/[0.08]'
+                      ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+                      : 'bg-surface border-hairline text-ink-secondary hover:text-ink-primary hover:border-white/[0.16]'
                   }`}
                   title="Редактировать оценку и эссе (Локальный режим куратора)"
                 >
-                  <Edit3 className="w-3.5 h-3.5" />
+                  <Edit3 className="w-3.5 h-3.5 stroke-[1.5]" />
                   <span className="hidden sm:inline">{isEditing ? 'Закрыть редактор' : 'Редактировать'}</span>
                 </button>
               )}
 
               {(hasPrevReview || hasNextReview) && (
-                <div className="flex items-center gap-1 bg-white/[0.04] p-1 rounded-full border border-white/[0.08]">
+                <div className="flex items-center gap-1 bg-surface p-0.5 rounded-lg border border-hairline">
                   <button
+                    type="button"
                     onClick={onPrevReview}
                     disabled={!hasPrevReview}
-                    className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
+                    className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors duration-150 ${
                       hasPrevReview
-                        ? 'text-slate-300 hover:text-white hover:bg-white/[0.1] cursor-pointer'
-                        : 'text-slate-600 cursor-not-allowed'
+                        ? 'text-ink-secondary hover:text-ink-primary hover:bg-surface-raised cursor-pointer'
+                        : 'text-ink-muted/40 cursor-not-allowed'
                     }`}
                     title="Предыдущее произведение (←)"
                   >
-                    <ChevronLeft className="w-4 h-4" />
+                    <ChevronLeft className="w-4 h-4 stroke-[1.5]" />
                   </button>
                   <button
+                    type="button"
                     onClick={onNextReview}
                     disabled={!hasNextReview}
-                    className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
+                    className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors duration-150 ${
                       hasNextReview
-                        ? 'text-slate-300 hover:text-white hover:bg-white/[0.1] cursor-pointer'
-                        : 'text-slate-600 cursor-not-allowed'
+                        ? 'text-ink-secondary hover:text-ink-primary hover:bg-surface-raised cursor-pointer'
+                        : 'text-ink-muted/40 cursor-not-allowed'
                     }`}
                     title="Следующее произведение (→)"
                   >
-                    <ChevronRight className="w-4 h-4" />
+                    <ChevronRight className="w-4 h-4 stroke-[1.5]" />
                   </button>
                 </div>
               )}
 
               <button
+                type="button"
                 onClick={onClose}
-                className="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/[0.08] text-slate-400 hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-95"
+                className="w-8 h-8 rounded-lg bg-surface hover:bg-surface-raised border border-hairline text-ink-secondary hover:text-ink-primary flex items-center justify-center transition-colors duration-150 cursor-pointer active:scale-[0.98]"
                 title="Закрыть (Esc)"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4 stroke-[1.5]" />
               </button>
             </div>
           </div>
@@ -285,16 +284,16 @@ export default function AuthorSalonModal({
           <div className="grid grid-cols-1 md:grid-cols-[236px_1fr] gap-6 md:gap-9 flex-1 min-h-0 overflow-y-auto overflow-x-hidden md:overflow-hidden relative z-10 pr-1 md:pr-0">
             {/* Left Column: Cover & Links (Pinned on desktop) */}
             <div className="flex flex-col gap-3.5 md:h-full md:overflow-y-auto md:overflow-x-hidden md:pr-1">
-              <div className="relative group mx-auto md:mx-0 w-52 md:w-full">
-                {/* Ambient glow behind cover */}
+              <div className="relative mx-auto md:mx-0 w-52 md:w-full">
                 <div
-                  className="absolute inset-0 rounded-2xl filter blur-2xl opacity-40 pointer-events-none"
-                  style={{ background: ambientColor }}
-                />
-
-                <div className={`relative aspect-[2/3] rounded-2xl overflow-hidden shadow-2xl border bg-[#050608] ${
-                  isCinema ? 'border-sky-400/20' : 'border-white/[0.1]'
-                }`}>
+                  className={`relative aspect-[2/3] rounded-xl overflow-hidden shadow-card-rest border bg-canvas ${
+                    isMasterpiece
+                      ? isCinema
+                        ? 'border-sky-400/35'
+                        : 'border-amber-400/35'
+                      : 'border-hairline'
+                  }`}
+                >
                   <img
                     src={getPoster(item)}
                     alt={item.title}
@@ -305,9 +304,23 @@ export default function AuthorSalonModal({
                     }}
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute top-3 right-3 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/20 text-xs font-mono font-bold flex items-center gap-1.5 shadow-lg">
-                    {isMasterpiece && <Star className={`w-3.5 h-3.5 fill-current ${isCinema ? 'text-sky-400' : 'text-gold'}`} />}
-                    <span className={isMasterpiece ? (isCinema ? 'text-sky-400' : 'text-gold') : 'text-white'}>
+                  <div
+                    className={`absolute top-2.5 right-2.5 px-2.5 py-1 rounded-md bg-canvas/85 backdrop-blur-sm border text-xs font-mono font-semibold flex items-center gap-1.5 ${
+                      isMasterpiece
+                        ? isCinema
+                          ? 'border-sky-400/40 text-sky-300'
+                          : 'border-amber-400/40 text-amber-300'
+                        : 'border-white/[0.14] text-ink-primary'
+                    }`}
+                  >
+                    {isMasterpiece && (
+                      <Star
+                        className={`w-3.5 h-3.5 stroke-[1.5] fill-current ${
+                          isCinema ? 'text-sky-400' : 'text-amber-400'
+                        }`}
+                      />
+                    )}
+                    <span>
                       {formatScore(isEditing ? parseFloat(editScore) || item.score : item.score)}
                     </span>
                   </div>
@@ -321,10 +334,10 @@ export default function AuthorSalonModal({
                     href={item.url_kinopoisk}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/20 hover:border-orange-500/40 text-xs font-mono text-orange-300 transition-all duration-200"
+                    className="flex items-center justify-between px-3.5 py-2 rounded-lg bg-surface hover:bg-surface-raised border border-hairline hover:border-amber-400/35 text-xs font-medium text-amber-300 transition-colors duration-150"
                   >
                     <span>Искать на Кинопоиске</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <ExternalLink className="w-3.5 h-3.5 stroke-[1.5]" />
                   </a>
                 )}
 
@@ -333,10 +346,10 @@ export default function AuthorSalonModal({
                     href={item.url_kinorium}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] hover:border-white/[0.15] text-xs font-mono text-slate-300 hover:text-white transition-all duration-200"
+                    className="flex items-center justify-between px-3.5 py-2 rounded-lg bg-surface hover:bg-surface-raised border border-hairline hover:border-white/[0.16] text-xs font-medium text-ink-secondary hover:text-ink-primary transition-colors duration-150"
                   >
                     <span>Открыть на Кинориуме</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <ExternalLink className="w-3.5 h-3.5 stroke-[1.5]" />
                   </a>
                 )}
 
@@ -345,10 +358,10 @@ export default function AuthorSalonModal({
                     href={item.url_shikimori}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] hover:border-white/[0.15] text-xs font-mono text-slate-300 hover:text-white transition-all duration-200"
+                    className="flex items-center justify-between px-3.5 py-2 rounded-lg bg-surface hover:bg-surface-raised border border-hairline hover:border-white/[0.16] text-xs font-medium text-ink-secondary hover:text-ink-primary transition-colors duration-150"
                   >
                     <span>Открыть на Shikimori</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <ExternalLink className="w-3.5 h-3.5 stroke-[1.5]" />
                   </a>
                 )}
 
@@ -357,10 +370,10 @@ export default function AuthorSalonModal({
                     href={item.url_animego}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] hover:border-white/[0.15] text-xs font-mono text-slate-300 hover:text-white transition-all duration-200"
+                    className="flex items-center justify-between px-3.5 py-2 rounded-lg bg-surface hover:bg-surface-raised border border-hairline hover:border-white/[0.16] text-xs font-medium text-ink-secondary hover:text-ink-primary transition-colors duration-150"
                   >
                     <span>Смотреть на AnimeGo</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <ExternalLink className="w-3.5 h-3.5 stroke-[1.5]" />
                   </a>
                 )}
               </div>

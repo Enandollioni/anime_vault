@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useDeferredValue } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { MotionConfig } from 'framer-motion';
 import animeData from './data/animeData.json';
 import cinemaData from './data/cinemaData.json';
 import { TIER_CONFIG, CINEMA_TIER_CONFIG } from './utils/tierHelpers';
@@ -304,23 +304,9 @@ export default function App() {
   const isCinema = vaultMode === 'cinema';
 
   return (
-    <div className="relative max-w-[1560px] mx-auto px-4 sm:px-6 md:px-8 py-5 pb-20">
-      {/* Dynamic Ambient Top Beam */}
-      <div className="fixed top-0 inset-x-0 h-96 pointer-events-none -z-10 overflow-hidden">
-        <motion.div
-          key={vaultMode}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8 }}
-          className={`w-full h-full filter blur-[120px] ${
-            isCinema
-              ? 'bg-gradient-to-b from-sky-500/10 via-indigo-600/5 to-transparent'
-              : 'bg-gradient-to-b from-amber-500/10 via-purple-600/5 to-transparent'
-          }`}
-        />
-      </div>
-
-      {/* 1. Razor-thin Prestigious Masthead with Vault Mode Switcher */}
+    <MotionConfig reducedMotion="user">
+    <div className="relative max-w-[1560px] mx-auto px-4 sm:px-6 md:px-8 pb-20">
+      {/* 1. Architectural Masthead with Vault Mode Switcher */}
       <Masthead
         currentView={currentView}
         setCurrentView={setCurrentView}
@@ -369,28 +355,29 @@ export default function App() {
           />
 
           {/* Directory Summary Bar */}
-          <div className="flex items-center justify-between py-2.5 my-2 border-b border-white/[0.06]">
-            <div className="flex items-center gap-2">
-              <span className="font-serif text-lg font-bold text-white">
+          <div className="flex items-center justify-between py-3 my-2 border-b border-hairline">
+            <div className="flex items-center gap-2.5">
+              <span className="font-sans font-semibold text-base text-ink-primary">
                 {currentTier === 'all'
                   ? (isCinema ? 'Каталог фильмов и сериалов' : 'Каталог архива')
                   : activeTierConfig.find((t) => t.key === currentTier)?.title || 'Архив'}
               </span>
-              <span className="text-xs font-mono text-slate-400">
-                ({filteredItems.length} {isCinema ? 'картин' : 'тайтлов'})
+              <span className="text-xs font-mono text-ink-muted">
+                {filteredItems.length} {isCinema ? 'картин' : 'тайтлов'}
               </span>
             </div>
 
             {selectedYear && (
-              <div className={`flex items-center gap-2 text-xs font-mono px-3 py-1 rounded-full border ${
+              <div className={`flex items-center gap-2 text-xs font-mono px-2.5 py-1 rounded-md border ${
                 isCinema
-                  ? 'text-sky-400 bg-sky-500/10 border-sky-500/30'
-                  : 'text-gold bg-gold/10 border-gold/30'
+                  ? 'text-sky-300 bg-sky-500/10 border-sky-500/30'
+                  : 'text-amber-300 bg-amber-500/10 border-amber-500/30'
               }`}>
-                <span>Фильтр года: {selectedYear}</span>
+                <span>Год: {selectedYear}</span>
                 <button
+                  type="button"
                   onClick={() => setSelectedYear(null)}
-                  className="hover:text-white cursor-pointer"
+                  className="hover:text-ink-primary cursor-pointer"
                   title="Сбросить фильтр года"
                 >
                   ✕
@@ -463,14 +450,15 @@ export default function App() {
       )}
 
       {/* 5. Minimalist Colophon Footer */}
-      <footer className="mt-20 pt-8 border-t border-white/[0.08] flex items-center justify-between text-xs font-mono text-slate-500 flex-wrap gap-4">
+      <footer className="mt-16 pt-6 border-t border-hairline flex items-center justify-between text-xs font-mono text-ink-muted flex-wrap gap-4">
         <div>
-          THE DUAL ARCHIVE • Anime Vault (442) & Cinema Vault (292) • Версия 7.0
+          Dual Archive · Anime Vault ({animeData.length}) &amp; Cinema Vault ({cinemaData.length})
         </div>
         <div>
-          Куратор коллекции: <span className="text-slate-300">Enandollioni</span>
+          Куратор: <span className="text-ink-secondary">Enandollioni</span>
         </div>
       </footer>
     </div>
+    </MotionConfig>
   );
 }

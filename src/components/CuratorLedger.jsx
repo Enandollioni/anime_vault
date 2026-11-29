@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Clock, Calendar, PieChart, Award, Star, Clapperboard, Film, User } from 'lucide-react';
+import { Clock, Calendar, PieChart, Award, Star, Clapperboard } from 'lucide-react';
 import { getTasteStyle } from '../utils/tierHelpers';
+import { TRANSITION_ENTER } from '../utils/motionTokens';
 
 export default function CuratorLedger({
   allAnime,
@@ -14,15 +15,17 @@ export default function CuratorLedger({
 }) {
   const isCinema = vaultMode === 'cinema';
   const [donutMode, setDonutMode] = useState(isCinema ? 'types' : 'genres');
+  const [hoveredYear, setHoveredYear] = useState(null);
 
   // Chronology Year counts
   const yearCounts = {};
   allAnime.forEach((a) => {
     if (a.year) yearCounts[a.year] = (yearCounts[a.year] || 0) + 1;
   });
-  const years = Object.keys(yearCounts)
+  const yearsAsc = Object.keys(yearCounts)
     .map(Number)
-    .sort((a, b) => b - a);
+    .sort((a, b) => a - b);
+  const maxYearCount = Math.max(1, ...yearsAsc.map((y) => yearCounts[y]));
 
   // Genre ranking for Taste Index
   const genreScores = {};
@@ -72,18 +75,18 @@ export default function CuratorLedger({
   let totalHours = 2345;
   let totalDays = '97.7';
   let totalItemsCount = 5829;
-  let avgDuration = '~24.1 мин';
+  let avgDuration = '~24 мин';
 
   if (isCinema) {
     const totalMinutes = allAnime.reduce((acc, a) => acc + (a.runtime || a.duration || 108), 0);
     totalHours = Math.round(totalMinutes / 60);
     totalDays = (totalHours / 24).toFixed(1);
     totalItemsCount = allAnime.length;
-    avgDuration = `~${Math.round(totalMinutes / allAnime.length)} мин`;
+    avgDuration = `~${Math.round(totalMinutes / Math.max(1, allAnime.length))} мин`;
   }
 
-  // Donut data calculation
-  let donutData = [];
+  // Structure breakdown data
+  let breakdownData = [];
   if (donutMode === 'genres') {
     const genreCounts = {};
     allAnime.forEach((a) => {
@@ -92,9 +95,9 @@ export default function CuratorLedger({
         genreCounts[g] = (genreCounts[g] || 0) + 1;
       });
     });
-    donutData = Object.entries(genreCounts)
+    breakdownData = Object.entries(genreCounts)
       .sort((a, b) => b[1] - a[1])
-      .slice(0, 10)
+      .slice(0, 8)
       .map(([label, count]) => ({ label, count }));
   } else if (donutMode === 'types') {
     const typeCounts = {};
@@ -102,154 +105,159 @@ export default function CuratorLedger({
       const t = a.type || 'Фильм';
       typeCounts[t] = (typeCounts[t] || 0) + 1;
     });
-    donutData = Object.entries(typeCounts)
+    breakdownData = Object.entries(typeCounts)
       .sort((a, b) => b[1] - a[1])
       .map(([label, count]) => ({ label, count }));
   } else {
-    donutData = [
-      { label: isCinema ? 'Шедевры 10' : 'Пантеон 10.xx', count: allAnime.filter(a => a.score >= 10.0).length },
-      { label: isCinema ? 'Выдающиеся 9' : 'Выдающиеся 9.x', count: allAnime.filter(a => a.score >= 9.0 && a.score < 10.0).length },
-      { label: isCinema ? 'Золотой фонд 8' : 'Золотой фонд 8.x', count: allAnime.filter(a => a.score >= 8.0 && a.score < 9.0).length },
-      { label: isCinema ? 'Хорошие 7' : 'Хорошие 7.x', count: allAnime.filter(a => a.score >= 7.0 && a.score < 8.0).length },
-      { label: 'Средние 5-6', count: allAnime.filter(a => a.score >= 5.0 && a.score < 7.0).length },
-      { label: 'Архив 1-4', count: allAnime.filter(a => a.score > 0 && a.score < 5.0).length },
+    breakdownData = [
+      { label: isCinema ? 'Шедевры 10' : 'Пантеон 10.xx', count: allAnime.filter((a) => a.score >= 10.0).length },
+      { label: isCinema ? 'Выдающиеся 9' : 'Выдающиеся 9.x', count: allAnime.filter((a) => a.score >= 9.0 && a.score < 10.0).length },
+      { label: isCinema ? 'Золотой фонд 8' : 'Золотой фонд 8.x', count: allAnime.filter((a) => a.score >= 8.0 && a.score < 9.0).length },
+      { label: isCinema ? 'Хорошие 7' : 'Хорошие 7.x', count: allAnime.filter((a) => a.score >= 7.0 && a.score < 8.0).length },
+      { label: 'Средние 5–6', count: allAnime.filter((a) => a.score >= 5.0 && a.score < 7.0).length },
+      { label: 'Архив 1–4', count: allAnime.filter((a) => a.score > 0 && a.score < 5.0).length }
     ];
   }
 
-  const donutTotal = donutData.reduce((acc, d) => acc + d.count, 0);
-
-  const colors = [
-    '#38bdf8', '#818cf8', '#f59e0b', '#34d399', '#f43f5e',
-    '#fb923c', '#a855f7', '#ec4899', '#14b8a6', '#64748b'
-  ];
+  const breakdownTotal = breakdownData.reduce((acc, d) => acc + d.count, 0);
+  const activeBarYear = hoveredYear || selectedYear;
 
   return (
-    <div className="flex flex-col gap-8 py-6">
-      {/* 1. Watch Time Hero Glass Banner */}
-      <section className="relative p-6 sm:p-8 md:p-10 rounded-3xl bg-white/[0.02] backdrop-blur-2xl border border-white/[0.06] shadow-[0_20px_50px_rgba(0,0,0,0.6)] flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden">
-        <div className="flex items-center gap-6">
-          <div className={`w-16 h-16 rounded-2xl border flex items-center justify-center shrink-0 shadow-lg ${
-            isCinema
-              ? 'bg-sky-500/10 border-sky-500/30 text-sky-400 shadow-[0_0_30px_rgba(56,189,248,0.2)]'
-              : 'bg-gold/10 border-gold/30 text-gold shadow-[0_0_30px_rgba(245,158,11,0.2)]'
-          }`}>
-            <Clock className="w-8 h-8" />
+    <div className="flex flex-col gap-6 py-6">
+      {/* 1. Compact Stat Cards Row (Uniform Height, Numbers Only) */}
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="p-5 rounded-xl bg-surface-card border border-hairline flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between text-xs text-ink-muted">
+            <span>Чистый хронометраж</span>
+            <Clock className="w-4 h-4 stroke-[1.5]" />
           </div>
-          <div>
-            <span className={`text-[11px] font-mono font-bold tracking-widest uppercase ${
-              isCinema ? 'text-sky-400' : 'text-gold'
-            }`}>
-              Чистый хронометраж жизни
-            </span>
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="font-mono text-4xl sm:text-5xl font-black text-white">
-                {totalHours.toLocaleString('ru-RU')}
-              </span>
-              <span className="font-mono text-lg text-slate-400">часов</span>
-              <span className={`px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold border ml-2 ${
-                isCinema
-                  ? 'bg-sky-500/10 text-sky-400 border-sky-500/30'
-                  : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-              }`}>
-                ≈ {totalDays} суток нон-стоп
-              </span>
-            </div>
-            <p className="text-xs text-slate-400 mt-1.5">
-              {isCinema
-                ? 'Суммарное время всех просмотренных художественных фильмов, мультфильмов и сериалов'
-                : 'Без учета перемотки опенингов, эндингов и повторных просмотров любимых шедевров'}
-            </p>
+          <div className="font-mono text-3xl font-semibold text-ink-primary tracking-tight">
+            {totalHours.toLocaleString('ru-RU')} <span className="text-base font-normal text-ink-secondary">ч</span>
+          </div>
+          <div className={`text-xs font-mono ${isCinema ? 'text-sky-400' : 'text-amber-400'}`}>
+            ≈ {totalDays} суток просмотра
           </div>
         </div>
 
-        <div className="flex items-center gap-8 border-t md:border-t-0 md:border-l border-white/[0.08] pt-4 md:pt-0 md:pl-10">
-          <div>
-            <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider">
-              {isCinema ? 'Всего картин' : 'Суммарно эпизодов'}
-            </div>
-            <div className="font-mono text-2xl font-bold text-white mt-0.5">
-              {totalItemsCount.toLocaleString('ru-RU')}
-            </div>
+        <div className="p-5 rounded-xl bg-surface-card border border-hairline flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between text-xs text-ink-muted">
+            <span>{isCinema ? 'Картин в архиве' : 'Просмотрено эпизодов'}</span>
+            <Clapperboard className="w-4 h-4 stroke-[1.5]" />
           </div>
-          <div>
-            <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider">Средний хронометраж</div>
-            <div className={`font-mono text-2xl font-bold mt-0.5 ${isCinema ? 'text-sky-400' : 'text-gold'}`}>
-              {avgDuration}
-            </div>
+          <div className="font-mono text-3xl font-semibold text-ink-primary tracking-tight">
+            {totalItemsCount.toLocaleString('ru-RU')}
+          </div>
+          <div className="text-xs text-ink-muted">
+            {isCinema ? 'Фильмы, сериалы и анимация' : 'Без учёта повторных просмотров'}
+          </div>
+        </div>
+
+        <div className="p-5 rounded-xl bg-surface-card border border-hairline flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between text-xs text-ink-muted">
+            <span>Средний хронометраж</span>
+            <Award className="w-4 h-4 stroke-[1.5]" />
+          </div>
+          <div className={`font-mono text-3xl font-semibold tracking-tight ${isCinema ? 'text-sky-300' : 'text-amber-300'}`}>
+            {avgDuration}
+          </div>
+          <div className="text-xs text-ink-muted">
+            На одну единицу каталога
           </div>
         </div>
       </section>
 
       {/* Cinema Mode: Directors Leaderboard */}
       {isCinema && topDirectors.length > 0 && (
-        <section className="p-6 sm:p-8 rounded-3xl bg-white/[0.02] backdrop-blur-2xl border border-white/[0.06] shadow-xl flex flex-col gap-5">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="font-serif text-xl font-bold text-white flex items-center gap-2">
-                <Clapperboard className="w-5 h-5 text-sky-400" />
-                Галерея любимых режиссёров
-              </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Авторы с наибольшим числом картин в коллекции и их средний балл
-              </p>
-            </div>
+        <section className="p-6 rounded-xl bg-surface-card border border-hairline flex flex-col gap-4">
+          <div>
+            <h2 className="font-sans font-semibold text-base text-ink-primary flex items-center gap-2">
+              <Clapperboard className="w-4 h-4 stroke-[1.5] text-sky-400" />
+              Режиссёры в архиве
+            </h2>
+            <p className="text-xs text-ink-muted mt-1">
+              Авторы с наибольшим числом картин и их средний балл
+            </p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {topDirectors.map((d) => (
-              <motion.button
+              <button
                 key={d.name}
-                whileHover={{ y: -3 }}
+                type="button"
                 onClick={() => onSelectDirector && onSelectDirector(d.name)}
-                className="p-3.5 rounded-2xl bg-white/[0.02] hover:bg-sky-500/10 border border-white/[0.06] hover:border-sky-500/30 text-left transition-all duration-200 cursor-pointer flex flex-col justify-between gap-2 shadow-sm"
+                className="p-3.5 rounded-lg bg-surface border border-hairline hover:border-sky-400/40 hover:bg-surface-raised text-left transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-2"
               >
-                <div className="font-serif font-bold text-sm text-slate-100 line-clamp-1">
+                <div className="font-medium text-sm text-ink-primary line-clamp-1">
                   {d.name}
                 </div>
-                <div className="flex items-center justify-between text-xs font-mono pt-1 border-t border-white/[0.04]">
-                  <span className="text-slate-400">{d.count} раб.</span>
-                  <span className="text-sky-400 font-bold flex items-center gap-1">
-                    <Star className="w-3 h-3 fill-sky-400" />
+                <div className="flex items-center justify-between text-xs font-mono pt-1.5 border-t border-hairline">
+                  <span className="text-ink-muted">{d.count} раб.</span>
+                  <span className="text-sky-300 font-medium flex items-center gap-1">
+                    <Star className="w-3 h-3 stroke-[1.5] fill-current" />
                     {d.avg}
                   </span>
                 </div>
-              </motion.button>
+              </button>
             ))}
           </div>
         </section>
       )}
 
-      {/* 2. Chronology & Donut Structure */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Chronology Years Grid */}
-        <section className="p-6 sm:p-8 rounded-3xl bg-white/[0.02] backdrop-blur-2xl border border-white/[0.06] shadow-xl flex flex-col gap-5">
-          <div className="flex items-center justify-between">
+      {/* 2. Main Chart (2/3) + Ranked Structure List (1/3) — bklit-ui hierarchy */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Dominant Bar Chart: Chronology by Year */}
+        <section className="lg:col-span-2 p-6 rounded-xl bg-surface-card border border-hairline flex flex-col justify-between gap-5">
+          <div className="flex items-start justify-between gap-4 flex-wrap">
             <div>
-              <h3 className="font-serif text-xl font-bold text-white flex items-center gap-2">
-                <Calendar className={`w-5 h-5 ${isCinema ? 'text-sky-400' : 'text-gold'}`} />
-                Летопись эпох
-              </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Хронология просмотренных произведений по годам премьеры ({years[years.length - 1]} — {years[0]})
+              <h2 className="font-sans font-semibold text-base text-ink-primary flex items-center gap-2">
+                <Calendar className={`w-4 h-4 stroke-[1.5] ${isCinema ? 'text-sky-400' : 'text-amber-400'}`} />
+                Хронология по годам премьеры
+              </h2>
+              <p className="text-xs text-ink-muted mt-1">
+                {yearsAsc.length > 0 ? `${yearsAsc[0]} — ${yearsAsc[yearsAsc.length - 1]}` : 'Нет данных'} · Нажмите на столбец для фильтрации
               </p>
             </div>
-            {selectedYear && (
-              <button
-                onClick={() => setSelectedYear(null)}
-                className={`text-xs font-mono hover:underline cursor-pointer ${isCinema ? 'text-sky-400' : 'text-gold'}`}
-              >
-                Сбросить ({selectedYear})
-              </button>
-            )}
+
+            <div className="flex items-center gap-3">
+              {activeBarYear && (
+                <div className="px-2.5 py-1 rounded-md bg-surface border border-hairline text-xs font-mono text-ink-primary">
+                  {activeBarYear} г.: <span className={isCinema ? 'text-sky-300' : 'text-amber-300'}>{yearCounts[activeBarYear] || 0}</span>
+                </div>
+              )}
+              {selectedYear && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedYear(null)}
+                  className={`text-xs font-medium hover:underline cursor-pointer ${isCinema ? 'text-sky-400' : 'text-amber-400'}`}
+                >
+                  Сбросить
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className="grid grid-cols-4 sm:grid-cols-5 gap-2.5 max-h-80 overflow-y-auto pr-1">
-            {years.map((yr) => {
+          {/* Muted Grid Bar Chart */}
+          <div className="relative h-56 flex items-end gap-1 pt-6 pb-2 border-b border-hairline overflow-x-auto no-scrollbar">
+            {/* Subtle horizontal reference lines */}
+            <div className="absolute inset-x-0 top-6 bottom-2 pointer-events-none flex flex-col justify-between">
+              <div className="border-t border-dashed border-white/[0.05]" />
+              <div className="border-t border-dashed border-white/[0.05]" />
+              <div className="border-t border-dashed border-white/[0.05]" />
+            </div>
+
+            {yearsAsc.map((yr) => {
               const count = yearCounts[yr];
+              const pct = Math.max(4, Math.round((count / maxYearCount) * 100));
               const isSelected = selectedYear === yr;
+              const isHovered = hoveredYear === yr;
+              const isHighlight = isSelected || isHovered;
+
               return (
                 <button
                   key={yr}
+                  type="button"
+                  onMouseEnter={() => setHoveredYear(yr)}
+                  onMouseLeave={() => setHoveredYear(null)}
                   onClick={() => {
                     if (onSelectYear) {
                       onSelectYear(yr);
@@ -257,57 +265,77 @@ export default function CuratorLedger({
                       setSelectedYear(isSelected ? null : yr);
                     }
                   }}
-                  className={`p-3 rounded-xl border text-center transition-all duration-200 cursor-pointer ${
-                    isSelected
-                      ? (isCinema ? 'bg-sky-500/20 border-sky-400 text-white shadow-[0_0_15px_rgba(56,189,248,0.3)]' : 'bg-gold/20 border-gold text-white shadow-[0_0_15px_rgba(245,158,11,0.3)]')
-                      : 'bg-white/[0.02] border-white/[0.06] hover:border-white/[0.2] text-slate-300'
-                  }`}
-                  title={`Посмотреть тайтлы ${yr} года`}
+                  title={`${yr} г. — ${count} работ`}
+                  className="group relative flex-1 min-w-[10px] h-full flex flex-col justify-end items-center cursor-pointer focus:outline-none"
                 >
-                  <div className="font-mono text-[11px] text-slate-400">{yr}</div>
-                  <div className="font-mono text-base font-bold text-white mt-0.5">{count}</div>
+                  <div
+                    className={`w-full rounded-t-sm transition-[background-color,opacity] duration-150 ${
+                      isHighlight
+                        ? isCinema
+                          ? 'bg-sky-400'
+                          : 'bg-amber-400'
+                        : 'bg-white/[0.18] hover:bg-white/[0.35]'
+                    }`}
+                    style={{ height: `${pct}%` }}
+                  />
                 </button>
               );
             })}
           </div>
+
+          {/* Axis Labels */}
+          {yearsAsc.length > 0 && (
+            <div className="flex items-center justify-between text-[11px] font-mono text-ink-muted">
+              <span>{yearsAsc[0]}</span>
+              <span>{yearsAsc[Math.floor(yearsAsc.length / 2)]}</span>
+              <span>{yearsAsc[yearsAsc.length - 1]}</span>
+            </div>
+          )}
         </section>
 
-        {/* Donut Structure Chart */}
-        <section className="p-6 sm:p-8 rounded-3xl bg-white/[0.02] backdrop-blur-2xl border border-white/[0.06] shadow-xl flex flex-col gap-5">
-          <div className="flex items-center justify-between flex-wrap gap-2">
+        {/* Ranked Structure List (Narrower Companion Block) */}
+        <section className="p-6 rounded-xl bg-surface-card border border-hairline flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
-              <h3 className="font-serif text-xl font-bold text-white flex items-center gap-2">
-                <PieChart className="w-5 h-5 text-purple-400" />
-                Структура коллекции
-              </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Распределение каталога по категориям
-              </p>
+              <h2 className="font-sans font-semibold text-base text-ink-primary flex items-center gap-2">
+                <PieChart className="w-4 h-4 stroke-[1.5] text-ink-secondary" />
+                Структура
+              </h2>
+              <p className="text-xs text-ink-muted mt-0.5">Доли по категориям</p>
             </div>
 
-            <div className="flex items-center gap-1 p-1 rounded-full bg-white/[0.03] border border-white/[0.06] text-xs font-mono">
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-surface border border-hairline text-xs">
               {isCinema && (
                 <button
+                  type="button"
                   onClick={() => setDonutMode('types')}
-                  className={`px-3.5 py-1 rounded-full transition-colors cursor-pointer ${
-                    donutMode === 'types' ? 'bg-white/[0.12] text-white font-bold' : 'text-slate-400 hover:text-white'
+                  className={`px-2.5 py-1 rounded-md transition-colors duration-150 cursor-pointer ${
+                    donutMode === 'types'
+                      ? 'bg-surface-raised text-ink-primary font-medium'
+                      : 'text-ink-muted hover:text-ink-secondary'
                   }`}
                 >
                   Типы
                 </button>
               )}
               <button
+                type="button"
                 onClick={() => setDonutMode('genres')}
-                className={`px-3.5 py-1 rounded-full transition-colors cursor-pointer ${
-                  donutMode === 'genres' ? 'bg-white/[0.12] text-white font-bold' : 'text-slate-400 hover:text-white'
+                className={`px-2.5 py-1 rounded-md transition-colors duration-150 cursor-pointer ${
+                  donutMode === 'genres'
+                    ? 'bg-surface-raised text-ink-primary font-medium'
+                    : 'text-ink-muted hover:text-ink-secondary'
                 }`}
               >
                 Жанры
               </button>
               <button
+                type="button"
                 onClick={() => setDonutMode('tiers')}
-                className={`px-3.5 py-1 rounded-full transition-colors cursor-pointer ${
-                  donutMode === 'tiers' ? 'bg-white/[0.12] text-white font-bold' : 'text-slate-400 hover:text-white'
+                className={`px-2.5 py-1 rounded-md transition-colors duration-150 cursor-pointer ${
+                  donutMode === 'tiers'
+                    ? 'bg-surface-raised text-ink-primary font-medium'
+                    : 'text-ink-muted hover:text-ink-secondary'
                 }`}
               >
                 Тиры
@@ -315,27 +343,30 @@ export default function CuratorLedger({
             </div>
           </div>
 
-          {/* Interactive Legend List */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-80 overflow-y-auto pr-1">
-            {donutData.map((d, idx) => {
-              const pct = donutTotal > 0 ? Math.round((d.count / donutTotal) * 100) : 0;
-              const color = colors[idx % colors.length];
+          <div className="flex flex-col gap-3">
+            {breakdownData.map((d, idx) => {
+              const pct = breakdownTotal > 0 ? Math.round((d.count / breakdownTotal) * 100) : 0;
+              const isLead = idx === 0;
 
               return (
-                <div
-                  key={d.label}
-                  className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between gap-2"
-                >
-                  <div className="flex items-center gap-2.5 truncate">
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: color }}
-                    />
-                    <span className="text-xs font-mono text-slate-200 truncate">{d.label}</span>
+                <div key={d.label} className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-ink-primary truncate">{d.label}</span>
+                    <span className="font-mono text-ink-muted shrink-0">
+                      <span className="text-ink-primary font-medium">{d.count}</span> ({pct}%)
+                    </span>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="font-mono text-xs font-bold text-white">{d.count}</span>
-                    <span className="font-mono text-[10px] text-slate-400">({pct}%)</span>
+                  <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${
+                        isLead
+                          ? isCinema
+                            ? 'bg-sky-400'
+                            : 'bg-amber-400'
+                          : 'bg-white/[0.22]'
+                      }`}
+                      style={{ width: `${Math.max(2, pct)}%` }}
+                    />
                   </div>
                 </div>
               );
@@ -344,71 +375,65 @@ export default function CuratorLedger({
         </section>
       </div>
 
-      {/* 3. Taste Index Leaderboard (Approved Gold at Top!) */}
-      <section className="p-6 sm:p-8 md:p-10 rounded-3xl bg-white/[0.02] backdrop-blur-2xl border border-white/[0.06] shadow-2xl flex flex-col gap-6">
+      {/* 3. Taste Index Leaderboard */}
+      <section className="p-6 rounded-xl bg-surface-card border border-hairline flex flex-col gap-5">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
-            <h3 className="font-serif text-2xl font-black text-white flex items-center gap-2.5">
-              <Award className={`w-6 h-6 ${isCinema ? 'text-sky-400' : 'text-gold'}`} />
+            <h2 className="font-sans font-semibold text-base text-ink-primary flex items-center gap-2">
+              <Award className={`w-4 h-4 stroke-[1.5] ${isCinema ? 'text-sky-400' : 'text-amber-400'}`} />
               Вкусовой индекс куратора
-            </h3>
-            <p className="text-xs text-slate-400 mt-1">
-              Где автор наиболее щедр на высокие оценки (репрезентативная выборка ≥ {minThreshold} тайтлов)
+            </h2>
+            <p className="text-xs text-ink-muted mt-1">
+              Средний балл по жанрам (выборка от {minThreshold} работ)
             </p>
           </div>
-          <span className="text-xs font-mono text-slate-400 bg-white/[0.03] px-3.5 py-1 rounded-full border border-white/[0.06]">
+          <span className="text-xs font-mono text-ink-muted">
             Ранжирование по среднему баллу
           </span>
         </div>
 
-        {/* Responsive Grid of Taste Tiles */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
           {rankedGenres.map((item) => {
             const maxScale = isCinema ? 10.0 : 10.99;
-            const pct = Math.min(100, Math.max(10, Math.round((item.avg / maxScale) * 100)));
+            const scaleRatio = Math.min(1, Math.max(0.1, item.avg / maxScale));
             const style = getTasteStyle(item.avg);
 
             return (
-              <motion.div
+              <button
                 key={item.genre}
-                whileHover={{ y: -4, scale: 1.02 }}
+                type="button"
                 onClick={() => onSelectGenre(item.genre)}
-                className="p-3.5 rounded-2xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.06] hover:border-white/[0.2] transition-colors cursor-pointer flex flex-col gap-2.5 shadow-md"
+                className="p-3.5 rounded-lg bg-surface hover:bg-surface-raised border border-hairline hover:border-white/[0.16] transition-colors duration-150 cursor-pointer flex flex-col gap-2.5 text-left"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-bold text-slate-100 truncate">
+                <div className="flex items-center justify-between gap-2 w-full">
+                  <span className="text-xs font-medium text-ink-primary truncate">
                     {item.genre}
                   </span>
                   <span
-                    className="font-mono text-xs font-bold flex items-center gap-0.5"
+                    className="font-mono text-xs font-semibold flex items-center gap-1 shrink-0"
                     style={{ color: style.color }}
                   >
-                    <Star className="w-2.5 h-2.5 fill-current" />
+                    <Star className="w-3 h-3 stroke-[1.5] fill-current" />
                     {item.avg.toFixed(2)}
                   </span>
                 </div>
 
-                {/* Animated Spring Bar */}
-                <div className="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+                {/* Compositor-only transform scaleX bar (Zero width animation) */}
+                <div className="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
                   <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${pct}%` }}
-                    transition={{ duration: 0.8, ease: 'easeOut' }}
-                    className="h-full rounded-full"
-                    style={{
-                      background: style.bar,
-                      boxShadow: `0 0 12px ${style.glow}`
-                    }}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: scaleRatio }}
+                    transition={TRANSITION_ENTER}
+                    className="h-full w-full origin-left rounded-full"
+                    style={{ background: style.bar }}
                   />
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 pt-0.5">
-                  <span>{item.count} {isCinema ? 'фильмов' : 'тайтлов'}</span>
-                  <span style={{ color: style.color }} className="font-semibold">
-                    В среднем: {item.avg.toFixed(2)}
-                  </span>
+                <div className="flex items-center justify-between text-[11px] font-mono text-ink-muted w-full">
+                  <span>{item.count} {isCinema ? 'картин' : 'тайтлов'}</span>
+                  <span>ср. {item.avg.toFixed(2)}</span>
                 </div>
-              </motion.div>
+              </button>
             );
           })}
         </div>
