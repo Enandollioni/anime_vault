@@ -43,27 +43,19 @@ export default function EditorialIndexList({ items, onOpenModal, vaultMode = 'an
                   <span
                     className={`inline-flex items-center gap-1 font-mono font-medium px-2 py-0.5 rounded border text-xs ${
                       isCinema && isMasterpiece
-                        ? 'text-sky-300 border-sky-400/35 bg-sky-500/10'
+                        ? 'text-accent border-accent-border bg-accent-soft'
                         : badgeClass
                     }`}
                   >
                     {isMasterpiece && (
-                      <Star
-                        className={`w-3 h-3 stroke-[1.5] fill-current ${
-                          isCinema ? 'text-sky-400' : 'text-amber-400'
-                        }`}
-                      />
+                      <Star className="w-3 h-3 stroke-[1.5] fill-current text-accent" />
                     )}
                     {formatScore(item.score)}
                   </span>
                 </td>
 
                 <td className="py-3 px-4">
-                  <div
-                    className={`font-medium text-ink-primary transition-colors duration-150 text-sm ${
-                      isCinema ? 'group-hover:text-sky-300' : 'group-hover:text-amber-300'
-                    }`}
-                  >
+                  <div className="font-medium text-ink-primary transition-colors duration-150 text-sm group-hover:text-accent">
                     {item.title}
                   </div>
                   {item.title_orig && (
@@ -106,11 +98,7 @@ export default function EditorialIndexList({ items, onOpenModal, vaultMode = 'an
 
                 <td className="py-3 px-4 text-right">
                   {hasReview ? (
-                    <span
-                      className={`inline-flex items-center gap-1.5 text-xs font-medium ${
-                        isCinema ? 'text-sky-300' : 'text-amber-300'
-                      }`}
-                    >
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-accent">
                       <Feather className="w-3.5 h-3.5 stroke-[1.5]" />
                       <span>{isCinema ? 'Синопсис' : 'Эссе'}</span>
                     </span>

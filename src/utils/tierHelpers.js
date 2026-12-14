@@ -151,61 +151,49 @@ export function getPoster(item) {
 }
 
 export function getBadgeClass(score) {
-  if (score >= 10.0) return 'text-amber-300 bg-amber-500/10 border-amber-500/25';
-  if (score >= 9.0) return 'text-purple-300 bg-purple-500/10 border-purple-500/25';
-  if (score >= 8.0) return 'text-sky-300 bg-sky-500/10 border-sky-500/25';
-  if (score >= 7.0) return 'text-emerald-300 bg-emerald-500/10 border-emerald-500/25';
-  if (score >= 5.0) return 'text-ink-secondary bg-white/[0.04] border-white/[0.08]';
-  if (score > 0) return 'text-rose-300 bg-rose-500/10 border-rose-500/25';
-  return 'text-orange-400 border-orange-500/30';
+  if (score >= 10.0) return 'text-accent bg-accent-soft border-accent-border';
+  if (score >= 9.0) return 'text-purple-500 bg-purple-500/10 border-purple-500/25';
+  if (score >= 8.0) return 'text-sky-500 bg-sky-500/10 border-sky-500/25';
+  if (score >= 7.0) return 'text-emerald-500 bg-emerald-500/10 border-emerald-500/25';
+  if (score >= 5.0) return 'text-ink-secondary bg-surface border-hairline';
+  if (score > 0) return 'text-rose-500 bg-rose-500/10 border-rose-500/25';
+  return 'text-orange-500 border-orange-500/30';
 }
 
-// Approved Chromatic Taste Scale (Gold at the Top!)
+// Solid theme-aware chromatic taste scale (zero neon gradients)
 export function getTasteStyle(score) {
   if (score >= 9.0) {
     return {
-      bar: 'linear-gradient(90deg, #d97706, #fbbf24)',
-      glow: 'rgba(245, 158, 11, 0.45)',
-      color: '#fbbf24',
-      badgeClass: 'text-gold'
+      bar: 'var(--taste-gold)',
+      color: 'var(--taste-gold)',
     };
   }
   if (score >= 8.5) {
     return {
-      bar: 'linear-gradient(90deg, #9333ea, #c084fc)',
-      glow: 'rgba(168, 85, 247, 0.4)',
-      color: '#c084fc',
-      badgeClass: 'text-purple-400'
+      bar: 'var(--taste-purple)',
+      color: 'var(--taste-purple)',
     };
   }
   if (score >= 8.0) {
     return {
-      bar: 'linear-gradient(90deg, #2563eb, #60a5fa)',
-      glow: 'rgba(59, 130, 246, 0.35)',
-      color: '#60a5fa',
-      badgeClass: 'text-blue-400'
+      bar: 'var(--taste-blue)',
+      color: 'var(--taste-blue)',
     };
   }
   if (score >= 7.5) {
     return {
-      bar: 'linear-gradient(90deg, #0284c7, #38bdf8)',
-      glow: 'rgba(14, 165, 233, 0.35)',
-      color: '#38bdf8',
-      badgeClass: 'text-sky-400'
+      bar: 'var(--taste-sky)',
+      color: 'var(--taste-sky)',
     };
   }
   if (score >= 7.0) {
     return {
-      bar: 'linear-gradient(90deg, #059669, #34d399)',
-      glow: 'rgba(16, 185, 129, 0.35)',
-      color: '#34d399',
-      badgeClass: 'text-emerald-400'
+      bar: 'var(--taste-emerald)',
+      color: 'var(--taste-emerald)',
     };
   }
   return {
-    bar: 'linear-gradient(90deg, #475569, #94a3b8)',
-    glow: 'rgba(148, 163, 184, 0.25)',
-    color: '#94a3b8',
-    badgeClass: 'text-slate-400'
+    bar: 'var(--taste-slate)',
+    color: 'var(--taste-slate)',
   };
 }

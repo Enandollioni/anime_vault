@@ -137,7 +137,7 @@ export default function CuratorLedger({
           <div className="font-mono text-3xl font-semibold text-ink-primary tracking-tight">
             <AnimatedNumber value={totalHours} /> <span className="text-base font-normal text-ink-secondary">ч</span>
           </div>
-          <div className={`text-xs font-mono ${isCinema ? 'text-sky-400' : 'text-amber-400'}`}>
+          <div className="text-xs font-mono text-accent">
             ≈ <AnimatedNumber value={totalDaysNum} decimals={1} /> суток просмотра
           </div>
         </div>
@@ -160,7 +160,7 @@ export default function CuratorLedger({
             <span>Средний хронометраж</span>
             <Award className="w-4 h-4 stroke-[1.5]" />
           </div>
-          <div className={`font-mono text-3xl font-semibold tracking-tight ${isCinema ? 'text-sky-300' : 'text-amber-300'}`}>
+          <div className="font-mono text-3xl font-semibold tracking-tight text-accent">
             ~<AnimatedNumber value={avgMinutes} /> мин
           </div>
           <div className="text-xs text-ink-muted">
@@ -174,7 +174,7 @@ export default function CuratorLedger({
         <section className="p-6 rounded-xl bg-surface-card border border-hairline flex flex-col gap-4">
           <div>
             <h2 className="font-sans font-semibold text-base text-ink-primary flex items-center gap-2">
-              <Clapperboard className="w-4 h-4 stroke-[1.5] text-sky-400" />
+              <Clapperboard className="w-4 h-4 stroke-[1.5] text-accent" />
               Режиссёры в архиве
             </h2>
             <p className="text-xs text-ink-muted mt-1">
@@ -188,14 +188,14 @@ export default function CuratorLedger({
                 key={d.name}
                 type="button"
                 onClick={() => onSelectDirector && onSelectDirector(d.name)}
-                className="p-3.5 rounded-lg bg-surface border border-hairline hover:border-sky-400/40 hover:bg-surface-raised text-left transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-2"
+                className="p-3.5 rounded-lg bg-surface border border-hairline hover:border-accent-border hover:bg-surface-raised text-left transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-2"
               >
                 <div className="font-medium text-sm text-ink-primary line-clamp-1">
                   {d.name}
                 </div>
                 <div className="flex items-center justify-between text-xs font-mono pt-1.5 border-t border-hairline">
                   <span className="text-ink-muted">{d.count} раб.</span>
-                  <span className="text-sky-300 font-medium flex items-center gap-1">
+                  <span className="text-accent font-medium flex items-center gap-1">
                     <Star className="w-3 h-3 stroke-[1.5] fill-current" />
                     {d.avg}
                   </span>
@@ -213,7 +213,7 @@ export default function CuratorLedger({
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <div>
               <h2 className="font-sans font-semibold text-base text-ink-primary flex items-center gap-2">
-                <Calendar className={`w-4 h-4 stroke-[1.5] ${isCinema ? 'text-sky-400' : 'text-amber-400'}`} />
+                <Calendar className="w-4 h-4 stroke-[1.5] text-accent" />
                 Хронология по годам премьеры
               </h2>
               <p className="text-xs text-ink-muted mt-1">
@@ -233,7 +233,7 @@ export default function CuratorLedger({
                     className="px-2.5 py-1 rounded-md bg-surface border border-hairline text-xs font-mono text-ink-primary"
                   >
                     {activeBarYear} г.:{' '}
-                    <span className={isCinema ? 'text-sky-300' : 'text-amber-300'}>
+                    <span className="text-accent">
                       {yearCounts[activeBarYear] || 0}
                     </span>
                   </motion.div>
@@ -243,7 +243,7 @@ export default function CuratorLedger({
                 <button
                   type="button"
                   onClick={() => setSelectedYear(null)}
-                  className={`text-xs font-medium hover:underline cursor-pointer ${isCinema ? 'text-sky-400' : 'text-amber-400'}`}
+                  className="text-xs font-medium hover:underline cursor-pointer text-accent"
                 >
                   Сбросить
                 </button>
@@ -255,9 +255,9 @@ export default function CuratorLedger({
           <div className="relative h-56 flex items-end gap-1 pt-6 pb-2 border-b border-hairline overflow-x-auto no-scrollbar">
             {/* Subtle horizontal reference lines */}
             <div className="absolute inset-x-0 top-6 bottom-2 pointer-events-none flex flex-col justify-between">
-              <div className="border-t border-dashed border-white/[0.05]" />
-              <div className="border-t border-dashed border-white/[0.05]" />
-              <div className="border-t border-dashed border-white/[0.05]" />
+              <div className="border-t border-dashed border-hairline" />
+              <div className="border-t border-dashed border-hairline" />
+              <div className="border-t border-dashed border-hairline" />
             </div>
 
             {yearsAsc.map((yr, idx) => {
@@ -294,10 +294,8 @@ export default function CuratorLedger({
                       }}
                       className={`w-full h-full origin-bottom rounded-t-sm transition-colors duration-150 ${
                         isHighlight
-                          ? isCinema
-                            ? 'bg-sky-400'
-                            : 'bg-amber-400'
-                          : 'bg-white/[0.18] hover:bg-white/[0.35]'
+                          ? 'bg-accent'
+                          : 'bg-ink-primary/25 hover:bg-ink-primary/45'
                       }`}
                     />
                   </div>
@@ -385,7 +383,7 @@ export default function CuratorLedger({
                   key={d.label}
                   type="button"
                   onClick={handleRowClick}
-                  className="group w-full text-left flex flex-col gap-1.5 rounded-lg px-2 py-1.5 -mx-2 hover:bg-surface-raised/80 transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-white/25"
+                  className="group w-full text-left flex flex-col gap-1.5 rounded-lg px-2 py-1.5 -mx-2 hover:bg-surface-raised/80 transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-border"
                 >
                   <div className="flex items-center justify-between text-xs gap-2 w-full">
                     <span className="text-ink-primary truncate flex items-center gap-1 group-hover:text-accent transition-colors">
@@ -396,14 +394,12 @@ export default function CuratorLedger({
                       <span className="text-ink-primary font-medium">{d.count}</span> ({pct}%)
                     </span>
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-ink-primary/10 overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-opacity duration-150 ${
+                      className={`h-full rounded-full transition-colors duration-150 ${
                         isLead
-                          ? isCinema
-                            ? 'bg-sky-400'
-                            : 'bg-amber-400'
-                          : 'bg-white/[0.22] group-hover:bg-white/[0.36]'
+                          ? 'bg-accent'
+                          : 'bg-ink-primary/25 group-hover:bg-ink-primary/45'
                       }`}
                       style={{ width: `${Math.max(2, pct)}%` }}
                     />
@@ -420,7 +416,7 @@ export default function CuratorLedger({
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
             <h2 className="font-sans font-semibold text-base text-ink-primary flex items-center gap-2">
-              <Award className={`w-4 h-4 stroke-[1.5] ${isCinema ? 'text-sky-400' : 'text-amber-400'}`} />
+              <Award className="w-4 h-4 stroke-[1.5] text-accent" />
               Вкусовой индекс куратора
             </h2>
             <p className="text-xs text-ink-muted mt-1">
@@ -443,7 +439,7 @@ export default function CuratorLedger({
                 key={item.genre}
                 type="button"
                 onClick={() => onSelectGenre(item.genre)}
-                className="p-3.5 rounded-lg bg-surface hover:bg-surface-raised border border-hairline hover:border-white/[0.16] transition-colors duration-150 cursor-pointer flex flex-col gap-2.5 text-left"
+                className="p-3.5 rounded-lg bg-surface hover:bg-surface-raised border border-hairline hover:border-hairline-strong transition-colors duration-150 cursor-pointer flex flex-col gap-2.5 text-left"
               >
                 <div className="flex items-center justify-between gap-2 w-full">
                   <span className="text-xs font-medium text-ink-primary truncate">
@@ -459,7 +455,7 @@ export default function CuratorLedger({
                 </div>
 
                 {/* Compositor-only transform scaleX bar (Zero width animation) */}
-                <div className="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                <div className="w-full h-1.5 rounded-full bg-ink-primary/10 overflow-hidden">
                   <motion.div
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: scaleRatio }}
