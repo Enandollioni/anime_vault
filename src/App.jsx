@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef, useDeferredValue, Suspense, lazy } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useDeferredValue, useCallback, Suspense, lazy } from 'react';
 import { MotionConfig, motion, AnimatePresence } from 'framer-motion';
 import { TRANSITION_FAST } from './utils/motionTokens';
 import animeData from './data/animeData.json';
@@ -10,9 +10,9 @@ import CurationBar from './components/CurationBar';
 import PosterCard from './components/PosterCard';
 import ZineCatalog from './components/ZineCatalog';
 import EditorialIndexList from './components/EditorialIndexList';
-import AuthorSalonModal from './components/AuthorSalonModal';
 import ScrollToTopButton from './components/ScrollToTopButton';
 
+const AuthorSalonModal = lazy(() => import('./components/AuthorSalonModal'));
 const CuratorLedger = lazy(() => import('./components/CuratorLedger'));
 
 export default function App() {
@@ -143,14 +143,24 @@ export default function App() {
   // 2. React 19 Concurrent Search Decoupling
   const deferredSearchQuery = useDeferredValue(searchQuery);
 
-  // 3. Stats Calculation (SSOT)
+  // 3. Stats Calculation (single-pass SSOT)
   const stats = useMemo(() => {
     const total = activeDataset.length;
-    const pantheonCount = activeDataset.filter((a) => a.score >= 10.0).length;
-    const rated = activeDataset.filter((a) => a.score && a.score > 0);
-    const avgScore = rated.length > 0 ? (rated.reduce((s, a) => s + a.score, 0) / rated.length).toFixed(2) : '8.21';
-    const reviewCount = activeDataset.filter((a) => a.review && a.review.trim().length > 0).length;
+    let pantheonCount = 0;
+    let ratedSum = 0;
+    let ratedCount = 0;
+    let reviewCount = 0;
 
+    for (const a of activeDataset) {
+      if (a.score >= 10.0) pantheonCount++;
+      if (a.score && a.score > 0) {
+        ratedSum += a.score;
+        ratedCount++;
+      }
+      if (a.review && a.review.trim().length > 0) reviewCount++;
+    }
+
+    const avgScore = ratedCount > 0 ? (ratedSum / ratedCount).toFixed(2) : '8.21';
     return { total, pantheonCount, avgScore, reviewCount };
   }, [activeDataset]);
 
@@ -225,10 +235,14 @@ export default function App() {
       }
     }
 
-    const withText = pool.filter((a) => (a.review && a.review.trim().length > 0) || (a.synopsis && a.synopsis.trim().length > 0));
+    const withText = [];
+    const withoutText = [];
+    for (const a of pool) {
+      const hasText = (a.review && a.review.trim().length > 0) || (a.synopsis && a.synopsis.trim().length > 0);
+      if (hasText) withText.push(a);
+      else withoutText.push(a);
+    }
     withText.sort((a, b) => (b.score || 0) - (a.score || 0));
-
-    const withoutText = pool.filter((a) => (!a.review || a.review.trim().length === 0) && (!a.synopsis || a.synopsis.trim().length === 0));
     withoutText.sort((a, b) => (b.score || 0) - (a.score || 0));
 
     return withText.length > 0 ? withText : withoutText;
@@ -323,6 +337,13 @@ export default function App() {
     window.history.replaceState({}, '', url.toString());
   }, [vaultMode, modalItem, currentTier, currentType, currentGenre, currentView, searchQuery]);
 
+  const datasetsRef = useRef({ animeList, cinemaList });
+  datasetsRef.current = { animeList, cinemaList };
+
+  const handleOpenModal = useCallback((item) => {
+    setModalItem(item);
+  }, []);
+
   // Popstate Listener: Native Back button closes modal or restores view
   useEffect(() => {
     const handlePopState = () => {
@@ -334,14 +355,15 @@ export default function App() {
       if (!id) {
         setModalItem(null);
       } else {
-        const dataset = mode === 'cinema' ? cinemaList : animeList;
+        const { animeList: al, cinemaList: cl } = datasetsRef.current;
+        const dataset = mode === 'cinema' ? cl : al;
         const found = dataset.find((a) => String(a.id) === String(id));
         if (found) setModalItem(found);
       }
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, [animeList, cinemaList]);
+  }, []);
 
   // 9. Global Keyboard Shortcuts (/ to focus search)
   useEffect(() => {
@@ -487,7 +509,7 @@ export default function App() {
                   items={filteredItems}
                   currentTier={currentTier}
                   searchQuery={deferredSearchQuery}
-                  onOpenModal={(it) => setModalItem(it)}
+                  onOpenModal={handleOpenModal}
                   vaultMode={vaultMode}
                 />
               </motion.div>
@@ -505,7 +527,7 @@ export default function App() {
                     key={item.id}
                     item={item}
                     index={idx}
-                    onOpenModal={(it) => setModalItem(it)}
+                    onOpenModal={handleOpenModal}
                     vaultMode={vaultMode}
                   />
                 ))}
@@ -520,7 +542,7 @@ export default function App() {
               >
                 <EditorialIndexList
                   items={filteredItems}
-                  onOpenModal={(it) => setModalItem(it)}
+                  onOpenModal={handleOpenModal}
                   vaultMode={vaultMode}
                 />
               </motion.div>
@@ -579,16 +601,18 @@ export default function App() {
 
       {/* 4. Author's Salon Modal Reader with Arrow Navigation */}
       {modalItem && (
-        <AuthorSalonModal
-          item={modalItem}
-          onClose={() => setModalItem(null)}
-          onPrevReview={handlePrevReview}
-          onNextReview={handleNextReview}
-          hasPrevReview={currentNavIndex > 0}
-          hasNextReview={currentNavIndex >= 0 && currentNavIndex < navigableItems.length - 1}
-          vaultMode={vaultMode}
-          onUpdateItem={handleUpdateItem}
-        />
+        <Suspense fallback={null}>
+          <AuthorSalonModal
+            item={modalItem}
+            onClose={() => setModalItem(null)}
+            onPrevReview={handlePrevReview}
+            onNextReview={handleNextReview}
+            hasPrevReview={currentNavIndex > 0}
+            hasNextReview={currentNavIndex >= 0 && currentNavIndex < navigableItems.length - 1}
+            vaultMode={vaultMode}
+            onUpdateItem={handleUpdateItem}
+          />
+        </Suspense>
       )}
 
       <ScrollToTopButton vaultMode={vaultMode} />

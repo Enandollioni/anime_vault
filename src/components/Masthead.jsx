@@ -59,7 +59,7 @@ export default function Masthead({
   const totalCount = stats?.total ?? (isCinema ? cinemaCount : animeCount);
 
   return (
-    <header className="sticky top-0 z-40 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 bg-canvas/92 backdrop-blur-md border-b border-hairline transition-colors duration-200">
+    <header className="sticky top-0 z-40 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 bg-canvas/95 backdrop-blur-xl border-b border-hairline-strong transition-colors duration-200">
       <div className="py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Flat Architectural Monogram & Title */}
         <button
@@ -76,7 +76,7 @@ export default function Masthead({
             <span className="font-serif font-semibold text-[13px] sm:text-base tracking-tight text-ink-primary leading-tight truncate">
               {isCinema ? 'Cinema Vault' : 'Anime Vault'}
             </span>
-            <span className="text-[10px] sm:text-xs font-mono text-ink-muted leading-tight truncate">
+            <span className="text-[10px] sm:text-xs font-mono text-ink-secondary leading-tight truncate">
               {totalCount} <span className="hidden sm:inline">{isCinema ? 'картин' : 'тайтлов'} · Enandollioni</span>
             </span>
           </div>

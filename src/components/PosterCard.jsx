@@ -1,23 +1,21 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useCallback, memo } from 'react';
 import { motion } from 'framer-motion';
 import { Feather, Star } from 'lucide-react';
 import { formatScore, getPoster } from '../utils/tierHelpers';
 import { EASE_EDITORIAL } from '../utils/motionTokens';
 
-export default function PosterCard({ item, index = 0, onOpenModal }) {
+function PosterCard({ item, index = 0, onOpenModal }) {
   const hasReview = Boolean(item.review && item.review.trim().length > 0);
   const isMasterpiece = item.score >= 10.0;
   const enterDelay = Math.min(index * 0.015, 0.18);
   const posterSrc = getPoster(item);
   const [imgLoaded, setImgLoaded] = useState(false);
-  const imgRef = useRef(null);
 
-  useEffect(() => {
-    setImgLoaded(false);
-    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+  const setImgRef = useCallback((node) => {
+    if (node && node.complete && node.naturalWidth > 0) {
       setImgLoaded(true);
     }
-  }, [posterSrc]);
+  }, []);
 
   return (
     <div className="poster-card-deferred">
@@ -58,7 +56,7 @@ export default function PosterCard({ item, index = 0, onOpenModal }) {
             />
           )}
           <img
-            ref={imgRef}
+            ref={setImgRef}
             src={posterSrc}
             alt={item.title}
             loading="lazy"
@@ -130,3 +128,5 @@ export default function PosterCard({ item, index = 0, onOpenModal }) {
     </div>
   );
 }
+
+export default memo(PosterCard);
