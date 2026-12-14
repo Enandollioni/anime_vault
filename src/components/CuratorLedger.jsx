@@ -388,7 +388,7 @@ export default function CuratorLedger({
                   className="group w-full text-left flex flex-col gap-1.5 rounded-lg px-2 py-1.5 -mx-2 hover:bg-surface-raised/80 transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-white/25"
                 >
                   <div className="flex items-center justify-between text-xs gap-2 w-full">
-                    <span className="text-ink-primary truncate flex items-center gap-1 group-hover:text-white transition-colors">
+                    <span className="text-ink-primary truncate flex items-center gap-1 group-hover:text-accent transition-colors">
                       {d.label}
                       <ArrowUpRight className="w-3 h-3 stroke-[1.5] opacity-0 -translate-x-0.5 group-hover:opacity-75 group-hover:translate-x-0 transition-all duration-150 shrink-0" />
                     </span>

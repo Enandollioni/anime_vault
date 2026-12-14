@@ -145,7 +145,7 @@ export default function AuthorSalonModal({
         const trimmed = p.trim();
         if (trimmed.startsWith('### ')) {
           const heading = trimmed.slice(4).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-          return `<h4 class="font-serif text-base sm:text-lg font-bold text-white pt-2 pb-1">${heading}</h4>`;
+          return `<h4 class="font-serif text-base sm:text-lg font-bold text-ink-primary pt-2 pb-1">${heading}</h4>`;
         }
         const clean = trimmed.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
         return `<p>${clean}</p>`;
@@ -184,7 +184,7 @@ export default function AuthorSalonModal({
           <div className="flex items-center justify-between gap-4 pb-4 mb-5 border-b border-hairline flex-wrap sm:flex-nowrap shrink-0 relative z-10">
             {/* Metadata Line */}
             <div className="flex items-center gap-2 text-xs font-mono flex-wrap">
-              <span className={`font-medium ${isCinema ? 'text-sky-400' : (isMasterpiece ? 'text-amber-400' : 'text-purple-300')}`}>
+              <span className={`font-medium ${isMasterpiece || isCinema ? 'text-accent' : 'text-ink-primary'}`}>
                 {isCinema
                   ? (isMasterpiece ? 'Шедевр кинематографа' : `Тир ${isEditing ? calcComputedTier(editScore) : item.tier || 'A'}`)
                   : (isMasterpiece ? 'Пантеон куратора' : `Тир ${isEditing ? calcComputedTier(editScore) : item.tier || 'A'}`)}
@@ -228,8 +228,8 @@ export default function AuthorSalonModal({
                   onClick={() => setIsEditing(!isEditing)}
                   className={`h-8 px-3 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
                     isEditing
-                      ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
-                      : 'bg-surface border-hairline text-ink-secondary hover:text-ink-primary hover:border-white/[0.16]'
+                      ? 'bg-accent-soft text-accent border-accent-border'
+                      : 'bg-surface border-hairline text-ink-secondary hover:text-ink-primary hover:border-hairline-strong'
                   }`}
                   title="Редактировать оценку и эссе (Локальный режим куратора)"
                 >
@@ -305,20 +305,14 @@ export default function AuthorSalonModal({
                     className="w-full h-full object-cover"
                   />
                   <div
-                    className={`absolute top-2.5 right-2.5 px-2.5 py-1 rounded-md bg-canvas/85 backdrop-blur-sm border text-xs font-mono font-semibold flex items-center gap-1.5 ${
+                    className={`absolute top-2.5 right-2.5 px-2.5 py-1 rounded-md bg-canvas/90 backdrop-blur-sm border text-xs font-mono font-semibold flex items-center gap-1.5 ${
                       isMasterpiece
-                        ? isCinema
-                          ? 'border-sky-400/40 text-sky-300'
-                          : 'border-amber-400/40 text-amber-300'
-                        : 'border-white/[0.14] text-ink-primary'
+                        ? 'border-accent-border text-accent'
+                        : 'border-hairline-strong text-ink-primary'
                     }`}
                   >
                     {isMasterpiece && (
-                      <Star
-                        className={`w-3.5 h-3.5 stroke-[1.5] fill-current ${
-                          isCinema ? 'text-sky-400' : 'text-amber-400'
-                        }`}
-                      />
+                      <Star className="w-3.5 h-3.5 stroke-[1.5] fill-current text-accent" />
                     )}
                     <span>
                       {formatScore(isEditing ? parseFloat(editScore) || item.score : item.score)}
@@ -334,7 +328,7 @@ export default function AuthorSalonModal({
                     href={item.url_kinopoisk}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between px-3.5 py-2 rounded-lg bg-surface hover:bg-surface-raised border border-hairline hover:border-amber-400/35 text-xs font-medium text-amber-300 transition-colors duration-150"
+                    className="flex items-center justify-between px-3.5 py-2 rounded-lg bg-surface hover:bg-surface-raised border border-hairline hover:border-accent-border text-xs font-medium text-accent transition-colors duration-150"
                   >
                     <span>Искать на Кинопоиске</span>
                     <ExternalLink className="w-3.5 h-3.5 stroke-[1.5]" />
@@ -385,11 +379,11 @@ export default function AuthorSalonModal({
               <div className="flex flex-col gap-4 shrink-0 pb-4">
                 {/* Title & Original */}
                 <div>
-                  <h2 id="modal-title" className="font-serif text-2xl sm:text-3xl md:text-4xl font-black text-white tracking-tight leading-tight">
+                  <h2 id="modal-title" className="font-serif text-2xl sm:text-3xl md:text-4xl font-black text-ink-primary tracking-tight leading-tight">
                     {item.title}
                   </h2>
                   {item.title_orig && (
-                    <p className="font-serif italic text-slate-400 text-sm sm:text-base mt-1 font-light">
+                    <p className="font-serif italic text-ink-muted text-sm sm:text-base mt-1 font-light">
                       {item.title_orig}
                     </p>
                   )}
@@ -397,31 +391,31 @@ export default function AuthorSalonModal({
 
                 {/* Directors, Actors & Countries (for cinema) */}
                 {isCinema && (
-                  <div className="flex flex-col gap-2 p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.06] text-xs font-mono">
+                  <div className="flex flex-col gap-2 p-3.5 rounded-2xl bg-surface border border-hairline text-xs font-mono">
                     {Array.isArray(item.directors) && item.directors.length > 0 && (
                       <div className="flex items-baseline gap-2">
-                        <span className="text-slate-500 uppercase tracking-wider shrink-0">Режиссёр:</span>
-                        <span className="text-slate-200 font-semibold">{item.directors.join(', ')}</span>
+                        <span className="text-ink-muted uppercase tracking-wider shrink-0">Режиссёр:</span>
+                        <span className="text-ink-primary font-semibold">{item.directors.join(', ')}</span>
                       </div>
                     )}
                     {Array.isArray(item.actors) && item.actors.length > 0 && (
                       <div className="flex items-baseline gap-2">
-                        <span className="text-slate-500 uppercase tracking-wider shrink-0">В ролях:</span>
-                        <span className="text-slate-300">{item.actors.slice(0, 6).join(', ')}</span>
+                        <span className="text-ink-muted uppercase tracking-wider shrink-0">В ролях:</span>
+                        <span className="text-ink-secondary">{item.actors.slice(0, 6).join(', ')}</span>
                       </div>
                     )}
-                    <div className="flex items-center gap-4 text-slate-400 pt-1 border-t border-white/[0.04]">
+                    <div className="flex items-center gap-4 text-ink-muted pt-1 border-t border-hairline">
                       {Array.isArray(item.countries) && item.countries.length > 0 && (
                         <span className="flex items-center gap-1.5">
-                          <Globe className="w-3.5 h-3.5 text-slate-500" />
+                          <Globe className="w-3.5 h-3.5 text-ink-muted" />
                           {item.countries.join(', ')}
                         </span>
                       )}
                       {item.imdb_rating && (
-                        <span>IMDb: <strong className="text-white">{item.imdb_rating}</strong></span>
+                        <span>IMDb: <strong className="text-ink-primary">{item.imdb_rating}</strong></span>
                       )}
                       {item.knrm_rating && (
-                        <span>Кинориум: <strong className="text-white">{item.knrm_rating}</strong></span>
+                        <span>Кинориум: <strong className="text-ink-primary">{item.knrm_rating}</strong></span>
                       )}
                     </div>
                   </div>
@@ -433,7 +427,7 @@ export default function AuthorSalonModal({
                     {item.genres.map((g) => (
                       <span
                         key={g}
-                        className="px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.06] text-[11px] font-mono text-slate-300"
+                        className="px-3 py-1 rounded-full bg-surface border border-hairline text-[11px] font-mono text-ink-secondary"
                       >
                         {g}
                       </span>
@@ -443,16 +437,16 @@ export default function AuthorSalonModal({
               </div>
 
               {/* Scrollable Lower Block: Curator Thoughts / Synopsis / Inline Editor */}
-              <div className="flex-1 min-h-0 md:overflow-y-auto overflow-x-hidden md:pr-3 border-t border-white/[0.08] pt-4 modal-scroll-lock">
+              <div className="flex-1 min-h-0 md:overflow-y-auto overflow-x-hidden md:pr-3 border-t border-hairline pt-4 modal-scroll-lock">
                 {/* 🛠️ CURATOR INLINE EDITOR PANEL */}
                 {isEditing ? (
-                  <div className="p-5 rounded-2xl bg-amber-500/[0.04] border border-amber-500/25 flex flex-col gap-4 text-xs font-mono shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
-                  <div className="flex items-center justify-between border-b border-amber-500/20 pb-3">
-                    <div className="flex items-center gap-2 text-amber-300 font-bold uppercase tracking-wider">
-                      <Edit3 className="w-4 h-4 text-amber-400" />
+                  <div className="p-5 rounded-2xl bg-accent-soft border border-accent-border flex flex-col gap-4 text-xs font-mono shadow-card-rest">
+                  <div className="flex items-center justify-between border-b border-accent-border pb-3">
+                    <div className="flex items-center gap-2 text-accent font-bold uppercase tracking-wider">
+                      <Edit3 className="w-4 h-4 text-accent" />
                       <span>Редактор куратора</span>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-accent-soft border border-accent-border text-accent text-[11px] font-bold">
                       Расчётный тир: {calcComputedTier(editScore)}
                     </span>
                   </div>
@@ -460,7 +454,7 @@ export default function AuthorSalonModal({
                   {/* Score & Status Inputs */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-slate-400 mb-1.5 font-bold uppercase tracking-wider text-[10px]">
+                      <label className="block text-ink-muted mb-1.5 font-bold uppercase tracking-wider text-[10px]">
                         Оценка (Шкала 10.xx):
                       </label>
                       <input
@@ -470,13 +464,13 @@ export default function AuthorSalonModal({
                         max="11"
                         value={editScore}
                         onChange={(e) => setEditScore(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-black/70 border border-white/15 text-white font-mono text-sm focus:outline-none focus:border-amber-400 transition-colors"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-hairline-strong text-ink-primary font-mono text-sm focus:outline-none focus:border-accent-border transition-colors"
                         placeholder="Например: 10.97 или 8.5"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-slate-400 mb-1.5 font-bold uppercase tracking-wider text-[10px]">
+                      <label className="block text-ink-muted mb-1.5 font-bold uppercase tracking-wider text-[10px]">
                         Статус:
                       </label>
                       <div className="flex items-center gap-2">
@@ -485,8 +479,8 @@ export default function AuthorSalonModal({
                           onClick={() => setEditStatus('completed')}
                           className={`flex-1 py-2.5 rounded-xl border font-mono text-xs transition-all cursor-pointer ${
                             editStatus === 'completed'
-                              ? 'bg-emerald-500/20 border-emerald-500/60 text-emerald-300 font-bold shadow-[0_0_15px_rgba(16,185,129,0.2)]'
-                              : 'bg-white/[0.03] border-white/10 text-slate-400 hover:text-white'
+                              ? 'bg-emerald-500/20 border-emerald-500/60 text-emerald-500 font-bold'
+                              : 'bg-surface border-hairline text-ink-muted hover:text-ink-primary'
                           }`}
                         >
                           Просмотрено
@@ -496,8 +490,8 @@ export default function AuthorSalonModal({
                           onClick={() => setEditStatus('planned')}
                           className={`flex-1 py-2.5 rounded-xl border font-mono text-xs transition-all cursor-pointer ${
                             editStatus === 'planned'
-                              ? 'bg-sky-500/20 border-sky-500/60 text-sky-300 font-bold shadow-[0_0_15px_rgba(56,189,248,0.2)]'
-                              : 'bg-white/[0.03] border-white/10 text-slate-400 hover:text-white'
+                              ? 'bg-sky-500/20 border-sky-500/60 text-sky-500 font-bold'
+                              : 'bg-surface border-hairline text-ink-muted hover:text-ink-primary'
                           }`}
                         >
                           В планах
@@ -509,10 +503,10 @@ export default function AuthorSalonModal({
                   {/* Review / Essay Textarea */}
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                      <label className="text-ink-muted font-bold uppercase tracking-wider text-[10px]">
                         Мысли и эссе куратора (Поддерживается Markdown):
                       </label>
-                      <span className="text-slate-500 text-[10px]">
+                      <span className="text-ink-muted text-[10px]">
                         {editReview.length} симв.
                       </span>
                     </div>
@@ -521,21 +515,21 @@ export default function AuthorSalonModal({
                       value={editReview}
                       onChange={(e) => setEditReview(e.target.value)}
                       placeholder="Напишите здесь ваше авторское эссе... Допустимы абзацы и жирный текст (**фраза**)."
-                      className="w-full px-3.5 py-3 rounded-xl bg-black/70 border border-white/15 text-slate-100 font-sans text-sm leading-relaxed focus:outline-none focus:border-amber-400 transition-colors resize-y"
+                      className="w-full px-3.5 py-3 rounded-xl bg-canvas border border-hairline-strong text-ink-primary font-sans text-sm leading-relaxed focus:outline-none focus:border-accent-border transition-colors resize-y"
                     />
                   </div>
 
                   {/* Footer & Feedback Actions */}
-                  <div className="flex items-center justify-between pt-2 border-t border-white/[0.06] flex-wrap gap-2">
+                  <div className="flex items-center justify-between pt-2 border-t border-hairline flex-wrap gap-2">
                     <div className="text-xs">
                       {saveFeedback?.type === 'success' && (
-                        <span className="text-emerald-400 font-bold flex items-center gap-1.5">
+                        <span className="text-emerald-500 font-bold flex items-center gap-1.5">
                           <Check className="w-3.5 h-3.5" />
                           {saveFeedback.text}
                         </span>
                       )}
                       {saveFeedback?.type === 'error' && (
-                        <span className="text-rose-400 font-bold flex items-center gap-1.5">
+                        <span className="text-rose-500 font-bold flex items-center gap-1.5">
                           <AlertCircle className="w-3.5 h-3.5" />
                           {saveFeedback.text}
                         </span>
@@ -547,7 +541,7 @@ export default function AuthorSalonModal({
                         type="button"
                         onClick={() => setIsEditing(false)}
                         disabled={isSaving}
-                        className="px-4 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-400 hover:text-white border border-white/10 font-mono text-xs transition-colors cursor-pointer"
+                        className="px-4 py-2 rounded-xl bg-surface hover:bg-surface-raised text-ink-secondary hover:text-ink-primary border border-hairline font-mono text-xs transition-colors cursor-pointer"
                       >
                         Отмена
                       </button>
@@ -578,14 +572,12 @@ export default function AuthorSalonModal({
                     {/* Review Prose (Curator Essay) */}
                     {reviewHtml && (
                       <div>
-                        <div className={`flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider mb-3 ${
-                          isCinema ? 'text-sky-400' : 'text-gold'
-                        }`}>
+                        <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider mb-3 text-accent">
                           <Feather className="w-3.5 h-3.5 stroke-[2.5]" />
                           <span>Мысли и эссе куратора</span>
                         </div>
                         <div
-                          className="salon-prose text-slate-200 text-sm sm:text-base leading-relaxed space-y-3 font-sans"
+                          className="salon-prose text-ink-secondary text-sm sm:text-base leading-relaxed space-y-3 font-sans"
                           dangerouslySetInnerHTML={{ __html: reviewHtml }}
                         />
                       </div>
@@ -593,13 +585,13 @@ export default function AuthorSalonModal({
 
                     {/* Official Synopsis Prose */}
                     {synopsisHtml && (
-                      <div className={reviewHtml ? 'mt-4 pt-4 border-t border-white/[0.06]' : ''}>
-                        <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider mb-3 text-slate-400">
-                          <Film className="w-3.5 h-3.5 text-slate-500" />
+                      <div className={reviewHtml ? 'mt-4 pt-4 border-t border-hairline' : ''}>
+                        <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider mb-3 text-ink-muted">
+                          <Film className="w-3.5 h-3.5 text-ink-muted" />
                           <span>Синопсис картины</span>
                         </div>
                         <div
-                          className="salon-prose text-slate-300 text-sm sm:text-base leading-relaxed space-y-3 font-sans"
+                          className="salon-prose text-ink-secondary text-sm sm:text-base leading-relaxed space-y-3 font-sans"
                           dangerouslySetInnerHTML={{ __html: synopsisHtml }}
                         />
                       </div>
@@ -607,7 +599,7 @@ export default function AuthorSalonModal({
 
                     {!reviewHtml && !synopsisHtml && (
                       <div>
-                        <p className="font-serif italic text-slate-400 text-sm sm:text-base leading-relaxed">
+                        <p className="font-serif italic text-ink-muted text-sm sm:text-base leading-relaxed">
                           «Тайтл находится в основном реестре коллекции куратора. Полный текст критического эссе находится в стадии публикации.»
                         </p>
                       </div>
