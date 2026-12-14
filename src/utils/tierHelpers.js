@@ -1,4 +1,5 @@
 // Tier Definitions and Aesthetic Mappings for Anime Vault & Cinema Vault v7.0
+import localPosters from '../data/localPosters.json';
 
 export const TIER_CONFIG = [
   {
@@ -138,6 +139,10 @@ export function formatScore(score) {
 }
 
 export function getPoster(item) {
+  const localFile = item?.id != null ? localPosters[String(item.id)] : null;
+  if (localFile) {
+    return `${import.meta.env.BASE_URL}posters/${localFile}`;
+  }
   const raw = item?.poster_url || 'https://shikimori.one/assets/globals/missing_original.jpg';
   if (import.meta.env.DEV && raw.startsWith('https://shikimori.io/')) {
     return raw.replace('https://shikimori.io', '/shiki-img');

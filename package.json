@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "sync:posters": "node scripts/sync_posters.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
