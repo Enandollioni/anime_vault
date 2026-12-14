@@ -142,10 +142,8 @@ export default function App() {
     const rect = e?.currentTarget?.getBoundingClientRect?.();
     const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
     const y = rect ? rect.top + rect.height / 2 : 0;
-    const endRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
-    );
+    const xPct = ((x / window.innerWidth) * 100).toFixed(2);
+    const yPct = ((y / window.innerHeight) * 100).toFixed(2);
 
     const isReverse = nextTheme === 'dark';
     const root = document.documentElement;
@@ -164,8 +162,8 @@ export default function App() {
     transition.ready
       .then(() => {
         const clipPath = [
-          `circle(0px at ${x}px ${y}px)`,
-          `circle(${endRadius}px at ${x}px ${y}px)`,
+          `circle(0% at ${xPct}% ${yPct}%)`,
+          `circle(145% at ${xPct}% ${yPct}%)`,
         ];
         root.animate(
           {
