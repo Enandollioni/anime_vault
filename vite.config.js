@@ -6,6 +6,15 @@ import { curatorPlugin } from './scripts/curatorVitePlugin.js';
 export default defineConfig({
   plugins: [react(), curatorPlugin()],
   base: '/anime_vault/',
+  server: {
+    proxy: {
+      '/shiki-img': {
+        target: 'https://shikimori.io',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/shiki-img/, '')
+      }
+    }
+  },
   build: {
     outDir: 'dist',
     assetsDir: 'assets',

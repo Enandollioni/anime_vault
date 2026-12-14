@@ -138,7 +138,11 @@ export function formatScore(score) {
 }
 
 export function getPoster(item) {
-  return item?.poster_url || 'https://shikimori.one/assets/globals/missing_original.jpg';
+  const raw = item?.poster_url || 'https://shikimori.one/assets/globals/missing_original.jpg';
+  if (import.meta.env.DEV && raw.startsWith('https://shikimori.io/')) {
+    return raw.replace('https://shikimori.io', '/shiki-img');
+  }
+  return raw;
 }
 
 export function getBadgeClass(score) {
