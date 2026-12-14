@@ -35,9 +35,13 @@ export default function ContextualHero({
 
   const textSource = item.review || item.synopsis || '';
   if (textSource.trim().length > 0) {
-    const clean = textSource.replace(/[#*`>_-]/g, '').trim();
-    const unquoted = clean.replace(/^["'«]+|["'»]+$/g, '').trim();
-    quoteText = unquoted.slice(0, 220) + (unquoted.length > 220 ? '…' : '');
+    const clean = textSource
+      .replace(/^#{1,6}\s+/gm, '')
+      .replace(/[*`]/g, '')
+      .replace(/^>\s?/gm, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    quoteText = clean.slice(0, 260) + (clean.length > 260 ? '…' : '');
   }
 
   const directorsText =
@@ -77,8 +81,8 @@ export default function ContextualHero({
   const backdropImage = item.backdrop_url || getPoster(item);
 
   return (
-    <section className="relative my-6 rounded-2xl overflow-hidden bg-surface-card border border-hairline shadow-panel">
-      {/* Subtle Masked Backdrop (No blur blobs or color washes) */}
+    <section className="relative -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 py-6 sm:py-10 border-b border-hairline overflow-hidden">
+      {/* Subtle Masked Editorial Backdrop Bleed */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <img
           src={backdropImage}
@@ -88,16 +92,16 @@ export default function ContextualHero({
             e.currentTarget.onerror = null;
             e.currentTarget.style.display = 'none';
           }}
-          className="w-full h-full object-cover opacity-[0.09] transition-opacity duration-500"
+          className="w-full h-full object-cover opacity-[0.07] transition-opacity duration-500"
           style={{
-            maskImage: 'linear-gradient(to left, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.2) 55%, transparent 100%)',
-            WebkitMaskImage: 'linear-gradient(to left, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.2) 55%, transparent 100%)'
+            maskImage: 'linear-gradient(to left, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.18) 55%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to left, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.18) 55%, transparent 100%)'
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-surface-card via-surface-card/90 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-canvas via-canvas/90 to-transparent" />
       </div>
 
-      {/* Hero Content */}
+      {/* Full-Width Zine Spread Content */}
       <motion.div
         drag="x"
         dragConstraints={{ left: 0, right: 0 }}
@@ -105,65 +109,13 @@ export default function ContextualHero({
         dragMomentum={false}
         onDragEnd={handleDragEnd}
         onWheel={handleWheel}
-        className="relative z-10 p-6 sm:p-8 lg:p-10 flex flex-col md:flex-row items-center md:items-start gap-8 lg:gap-10"
+        className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center"
       >
-        {/* Poster Frame */}
-        <div className="shrink-0">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={item.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={TRANSITION_ENTER}
-              className={`w-48 sm:w-56 md:w-60 aspect-[2/3] rounded-xl overflow-hidden relative cursor-pointer border bg-canvas shadow-card-rest transition-colors duration-150 ${
-                isCinema
-                  ? 'border-white/[0.1] hover:border-sky-400/45'
-                  : 'border-white/[0.1] hover:border-amber-400/45'
-              }`}
-              onClick={() => onOpenModal(item)}
-            >
-              <img
-                src={getPoster(item)}
-                alt={item.title}
-                referrerPolicy="no-referrer"
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = 'https://shikimori.one/assets/globals/missing_original.jpg';
-                }}
-                className="w-full h-full object-cover"
-              />
-
-              {/* Clean Score Chip */}
-              <div
-                className={`absolute top-2.5 right-2.5 px-2.5 py-1 rounded-md bg-canvas/85 backdrop-blur-sm border text-xs font-mono font-semibold flex items-center gap-1.5 ${
-                  isMasterpiece
-                    ? isCinema
-                      ? 'border-sky-400/40 text-sky-300'
-                      : 'border-amber-400/40 text-amber-300'
-                    : 'border-white/[0.14] text-ink-primary'
-                }`}
-              >
-                <Star
-                  className={`w-3.5 h-3.5 stroke-[1.5] fill-current ${
-                    isMasterpiece
-                      ? isCinema
-                        ? 'text-sky-400'
-                        : 'text-amber-400'
-                      : 'text-ink-secondary'
-                  }`}
-                />
-                <span>{formatScore(item.score)}</span>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        {/* Narrative & Actions */}
-        <div className="flex-1 flex flex-col items-center md:items-start text-center md:text-left gap-4 max-w-2xl">
-          {/* Metadata Line */}
-          <div className="flex items-center gap-2 text-xs font-mono text-ink-muted flex-wrap justify-center md:justify-start">
-            <span className={`font-medium ${isCinema ? 'text-sky-400' : 'text-amber-400'}`}>
+        {/* Left/Center Editorial Column */}
+        <div className="md:col-span-8 lg:col-span-8 order-2 md:order-1 flex flex-col items-start text-left gap-4 sm:gap-5">
+          {/* Issue / Tier Metadata Line */}
+          <div className="flex items-center gap-2 text-xs font-mono text-ink-muted flex-wrap">
+            <span className="font-semibold text-accent">
               {isCinema
                 ? isMasterpiece
                   ? 'Шедевр кинематографа'
@@ -202,33 +154,31 @@ export default function ContextualHero({
             ) : null}
           </div>
 
-          {/* Title & Original */}
-          <div>
-            <h1 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-ink-primary tracking-tight leading-[1.12]">
+          {/* Display Title (Libre Bodoni) & Original */}
+          <div className="max-w-3xl">
+            <h1 className="font-serif text-3xl sm:text-5xl lg:text-[52px] font-bold text-ink-primary tracking-tight leading-[1.06]">
               {item.title}
             </h1>
             {item.title_orig && (
-              <p className="text-ink-muted text-sm sm:text-base mt-1.5 font-normal">
+              <p className="text-ink-muted text-sm sm:text-base mt-2 font-normal">
                 {item.title_orig}
               </p>
             )}
           </div>
 
-          {/* Excerpt */}
-          <p className="text-ink-secondary text-sm sm:text-[15px] leading-relaxed max-w-xl">
-            {quoteText}
-          </p>
+          {/* Editorial Pull-Quote Excerpt */}
+          <blockquote className="border-l-2 border-accent-border pl-4 sm:pl-5 max-w-2xl">
+            <p className="font-serif text-base sm:text-[18px] leading-relaxed text-ink-secondary">
+              {quoteText}
+            </p>
+          </blockquote>
 
           {/* Actions & Carousel Controls */}
-          <div className="flex items-center gap-2.5 pt-2 flex-wrap justify-center md:justify-start">
+          <div className="flex items-center gap-2.5 pt-1 flex-wrap">
             <button
               type="button"
               onClick={() => onOpenModal(item)}
-              className={`h-10 px-4 rounded-lg text-xs sm:text-sm font-medium transition-[background-color,transform] duration-150 flex items-center gap-2 cursor-pointer active:scale-[0.98] ${
-                isCinema
-                  ? 'bg-sky-400 hover:bg-sky-300 text-canvas'
-                  : 'bg-amber-400 hover:bg-amber-300 text-canvas'
-              }`}
+              className="h-10 px-4 rounded-lg text-xs sm:text-sm font-medium bg-accent-solid text-[var(--accent-contrast)] hover:opacity-90 transition-[opacity,transform] duration-150 flex items-center gap-2 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-border focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
             >
               <BookOpen className="w-4 h-4 stroke-[1.75]" />
               <span>{isCinema ? 'Открыть карточку' : 'Читать эссе'}</span>
@@ -240,7 +190,7 @@ export default function ContextualHero({
                   <button
                     type="button"
                     onClick={onPrevHero}
-                    className="w-10 h-10 rounded-lg bg-surface-raised hover:bg-white/[0.08] border border-hairline text-ink-secondary hover:text-ink-primary flex items-center justify-center transition-colors duration-150 cursor-pointer active:scale-[0.98]"
+                    className="w-10 h-10 rounded-lg bg-surface-card hover:bg-surface-raised border border-hairline hover:border-hairline-strong text-ink-secondary hover:text-ink-primary flex items-center justify-center transition-colors duration-150 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-border"
                     title="Предыдущее произведение"
                     aria-label="Предыдущее произведение"
                   >
@@ -251,7 +201,7 @@ export default function ContextualHero({
                 <button
                   type="button"
                   onClick={onNextHero}
-                  className="h-10 px-3.5 rounded-lg bg-surface-raised hover:bg-white/[0.08] border border-hairline text-ink-secondary hover:text-ink-primary flex items-center gap-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer active:scale-[0.98]"
+                  className="h-10 px-3.5 rounded-lg bg-surface-card hover:bg-surface-raised border border-hairline hover:border-hairline-strong text-ink-secondary hover:text-ink-primary flex items-center gap-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-border"
                   title="Следующее произведение"
                 >
                   <span>Следующий</span>
@@ -267,7 +217,7 @@ export default function ContextualHero({
 
           {/* Segmented Snap Progress Indicator */}
           {heroPool.length > 1 && (
-            <div className="w-full max-w-md pt-2">
+            <div className="w-full max-w-md pt-1">
               {heroPool.length <= 24 ? (
                 <div className="flex items-center gap-1" role="tablist" aria-label="Слайды витрины">
                   {heroPool.map((poolItem, idx) => {
@@ -279,31 +229,71 @@ export default function ContextualHero({
                         onClick={() => onSelectHeroIndex && onSelectHeroIndex(idx)}
                         title={poolItem.title}
                         aria-label={`Слайд ${idx + 1}: ${poolItem.title}`}
-                        className={`h-1 flex-1 rounded-full transition-colors duration-150 cursor-pointer ${
+                        className={`h-1 flex-1 rounded-full transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-border ${
                           isCurrent
-                            ? isCinema
-                              ? 'bg-sky-400'
-                              : 'bg-amber-400'
-                            : 'bg-white/[0.1] hover:bg-white/[0.24]'
+                            ? 'bg-accent-solid'
+                            : 'bg-hairline-strong hover:bg-ink-muted'
                         }`}
                       />
                     );
                   })}
                 </div>
               ) : (
-                <div className="w-full h-1 rounded-full bg-white/[0.08] overflow-hidden">
+                <div className="w-full h-1 rounded-full bg-hairline overflow-hidden">
                   <motion.div
                     initial={false}
                     animate={{ scaleX: (safeIndex + 1) / heroPool.length }}
                     transition={TRANSITION_FAST}
-                    className={`h-full w-full origin-left rounded-full ${
-                      isCinema ? 'bg-sky-400' : 'bg-amber-400'
-                    }`}
+                    className="h-full w-full origin-left rounded-full bg-accent-solid"
                   />
                 </div>
               )}
             </div>
           )}
+        </div>
+
+        {/* Right Editorial Poster Plate */}
+        <div className="md:col-span-4 lg:col-span-4 order-1 md:order-2 flex justify-center md:justify-end">
+          <AnimatePresence mode="wait">
+            <motion.button
+              type="button"
+              key={item.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={TRANSITION_ENTER}
+              onClick={() => onOpenModal(item)}
+              aria-label={`Открыть ${item.title}`}
+              className="group w-48 sm:w-56 lg:w-64 aspect-[2/3] rounded-lg overflow-hidden relative cursor-pointer border border-hairline-strong hover:border-accent-border bg-surface-card shadow-panel transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-border"
+            >
+              <img
+                src={getPoster(item)}
+                alt={item.title}
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = 'https://shikimori.one/assets/globals/missing_original.jpg';
+                }}
+                className="w-full h-full object-cover"
+              />
+
+              {/* Crisp Editorial Score Stamp */}
+              <div
+                className={`absolute top-3 right-3 px-2.5 py-1 rounded-md bg-canvas/90 backdrop-blur-sm border text-xs font-mono font-semibold flex items-center gap-1.5 ${
+                  isMasterpiece
+                    ? 'border-accent-border text-accent'
+                    : 'border-hairline-strong text-ink-primary'
+                }`}
+              >
+                <Star
+                  className={`w-3.5 h-3.5 stroke-[1.5] fill-current ${
+                    isMasterpiece ? 'text-accent' : 'text-ink-secondary'
+                  }`}
+                />
+                <span>{formatScore(item.score)}</span>
+              </div>
+            </motion.button>
+          </AnimatePresence>
         </div>
       </motion.div>
     </section>

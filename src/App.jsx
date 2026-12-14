@@ -8,6 +8,7 @@ import Masthead from './components/Masthead';
 import ContextualHero from './components/ContextualHero';
 import CurationBar from './components/CurationBar';
 import PosterCard from './components/PosterCard';
+import ZineCatalog from './components/ZineCatalog';
 import EditorialIndexList from './components/EditorialIndexList';
 import AuthorSalonModal from './components/AuthorSalonModal';
 import ScrollToTopButton from './components/ScrollToTopButton';
@@ -30,8 +31,15 @@ export default function App() {
   }, []);
 
   const [vaultMode, setVaultModeState] = useState(initialParams.mode || 'anime');
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('anime-vault-theme') === 'paper' ? 'paper' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
   const [currentView, setCurrentView] = useState(initialParams.tab || 'catalog');
-  const [viewMode, setViewMode] = useState('grid');
+  const [viewMode, setViewMode] = useState('zine');
   const [searchQuery, setSearchQuery] = useState(initialParams.q || '');
   const [onlyReviews, setOnlyReviews] = useState(false);
   const [currentTier, setCurrentTier] = useState(initialParams.tier || 'all');
@@ -91,10 +99,33 @@ export default function App() {
 
   const searchInputRef = useRef(null);
 
-  // Synchronize body class for atmospheric backgrounds
+  // Synchronize root/body classes for theme (OLED Dark / Paper & Ink) and mode (Anime / Cinema)
   useEffect(() => {
-    document.body.className = vaultMode === 'cinema' ? 'mode-cinema' : 'mode-anime';
+    const root = document.documentElement;
+    if (theme === 'paper') {
+      root.classList.add('theme-paper');
+    } else {
+      root.classList.remove('theme-paper');
+    }
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) {
+      meta.setAttribute('content', theme === 'paper' ? 'light' : 'dark');
+    }
+    try {
+      localStorage.setItem('anime-vault-theme', theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    document.body.classList.remove('mode-anime', 'mode-cinema');
+    document.body.classList.add(vaultMode === 'cinema' ? 'mode-cinema' : 'mode-anime');
   }, [vaultMode]);
+
+  const handleToggleTheme = () => {
+    setTheme((prev) => (prev === 'paper' ? 'dark' : 'paper'));
+  };
 
   // Mode Switcher handler (resets filters cleanly)
   const handleSetVaultMode = (newMode) => {
@@ -342,6 +373,8 @@ export default function App() {
         setVaultMode={handleSetVaultMode}
         animeCount={animeList.length}
         cinemaCount={cinemaList.length > 0 ? cinemaList.length : undefined}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
       />
 
       {/* 2. Main Content View */}
@@ -404,16 +437,12 @@ export default function App() {
             </div>
 
             {selectedYear && (
-              <div className={`flex items-center gap-2 text-xs font-mono px-2.5 py-1 rounded-md border ${
-                isCinema
-                  ? 'text-sky-300 bg-sky-500/10 border-sky-500/30'
-                  : 'text-amber-300 bg-amber-500/10 border-amber-500/30'
-              }`}>
+              <div className="flex items-center gap-2 text-xs font-mono px-2.5 py-1 rounded-md border text-accent bg-accent-soft border-accent-border">
                 <span>Год: {selectedYear}</span>
                 <button
                   type="button"
                   onClick={() => setSelectedYear(null)}
-                  className="hover:text-ink-primary cursor-pointer"
+                  className="hover:text-ink-primary cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-border"
                   title="Сбросить фильтр года"
                 >
                   ✕
@@ -445,6 +474,22 @@ export default function App() {
                 className="text-center py-20 text-ink-muted font-mono text-sm"
               >
                 Ничего не найдено по заданным параметрам архива.
+              </motion.div>
+            ) : viewMode === 'zine' ? (
+              <motion.div
+                key="zine"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={TRANSITION_FAST}
+              >
+                <ZineCatalog
+                  items={filteredItems}
+                  currentTier={currentTier}
+                  searchQuery={deferredSearchQuery}
+                  onOpenModal={(it) => setModalItem(it)}
+                  vaultMode={vaultMode}
+                />
               </motion.div>
             ) : viewMode === 'grid' ? (
               <motion.div
