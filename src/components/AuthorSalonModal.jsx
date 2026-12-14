@@ -16,7 +16,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { formatScore, getPoster } from '../utils/tierHelpers';
-import { TRANSITION_ENTER } from '../utils/motionTokens';
+import { TRANSITION_ENTER, TRANSITION_FAST } from '../utils/motionTokens';
 
 export default function AuthorSalonModal({
   item,
@@ -29,6 +29,7 @@ export default function AuthorSalonModal({
   onUpdateItem
 }) {
   const modalRef = useRef(null);
+  const navDirRef = useRef(0);
   const isCinema = vaultMode === 'cinema';
 
   const isLocal = typeof window !== 'undefined' && (
@@ -70,8 +71,10 @@ export default function AuthorSalonModal({
       if (e.key === 'Escape') {
         onClose();
       } else if (e.key === 'ArrowRight' && onNextReview && hasNextReview) {
+        navDirRef.current = 1;
         onNextReview();
       } else if (e.key === 'ArrowLeft' && onPrevReview && hasPrevReview) {
+        navDirRef.current = -1;
         onPrevReview();
       }
     };
@@ -242,7 +245,10 @@ export default function AuthorSalonModal({
                 <div className="flex items-center gap-1 bg-surface p-0.5 rounded-lg border border-hairline">
                   <button
                     type="button"
-                    onClick={onPrevReview}
+                    onClick={() => {
+                      navDirRef.current = -1;
+                      onPrevReview();
+                    }}
                     disabled={!hasPrevReview}
                     className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors duration-150 ${
                       hasPrevReview
@@ -255,7 +261,10 @@ export default function AuthorSalonModal({
                   </button>
                   <button
                     type="button"
-                    onClick={onNextReview}
+                    onClick={() => {
+                      navDirRef.current = 1;
+                      onNextReview();
+                    }}
                     disabled={!hasNextReview}
                     className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors duration-150 ${
                       hasNextReview
@@ -281,7 +290,16 @@ export default function AuthorSalonModal({
           </div>
 
           {/* Main 2-Column Monograph Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-[236px_1fr] gap-6 md:gap-9 flex-1 min-h-0 overflow-y-auto overflow-x-hidden md:overflow-hidden relative z-10 pr-1 md:pr-0">
+          <AnimatePresence mode="wait" custom={navDirRef.current}>
+            <motion.div
+              key={item.id}
+              custom={navDirRef.current}
+              initial={(dir) => (dir === 0 ? false : { opacity: 0, x: dir * 18 })}
+              animate={{ opacity: 1, x: 0 }}
+              exit={(dir) => (dir === 0 ? { opacity: 0 } : { opacity: 0, x: dir * -18 })}
+              transition={TRANSITION_FAST}
+              className="grid grid-cols-1 md:grid-cols-[236px_1fr] gap-6 md:gap-9 flex-1 min-h-0 overflow-y-auto overflow-x-hidden md:overflow-hidden relative z-10 pr-1 md:pr-0"
+            >
             {/* Left Column: Cover & Links (Pinned on desktop) */}
             <div className="flex flex-col gap-3.5 md:h-full md:overflow-y-auto md:overflow-x-hidden md:pr-1">
               <div className="relative mx-auto md:mx-0 w-52 md:w-full">
@@ -608,7 +626,8 @@ export default function AuthorSalonModal({
                 )}
               </div>
             </div>
-          </div>
+            </motion.div>
+          </AnimatePresence>
         </motion.div>
       </div>
     </AnimatePresence>

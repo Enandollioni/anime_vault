@@ -84,20 +84,27 @@ export default function ContextualHero({
     <section className="relative -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 py-6 sm:py-10 border-b border-hairline overflow-hidden">
       {/* Subtle Masked Editorial Backdrop Bleed */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <img
-          src={backdropImage}
-          alt=""
-          referrerPolicy="no-referrer"
-          onError={(e) => {
-            e.currentTarget.onerror = null;
-            e.currentTarget.style.display = 'none';
-          }}
-          className="w-full h-full object-cover opacity-[0.07] transition-opacity duration-500"
-          style={{
-            maskImage: 'linear-gradient(to left, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.18) 55%, transparent 100%)',
-            WebkitMaskImage: 'linear-gradient(to left, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.18) 55%, transparent 100%)'
-          }}
-        />
+        <AnimatePresence mode="wait">
+          <motion.img
+            key={item.id}
+            src={backdropImage}
+            alt=""
+            referrerPolicy="no-referrer"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.07 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.style.display = 'none';
+            }}
+            className="w-full h-full object-cover"
+            style={{
+              maskImage: 'linear-gradient(to left, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.18) 55%, transparent 100%)',
+              WebkitMaskImage: 'linear-gradient(to left, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.18) 55%, transparent 100%)'
+            }}
+          />
+        </AnimatePresence>
         <div className="absolute inset-0 bg-gradient-to-r from-canvas via-canvas/90 to-transparent" />
       </div>
 

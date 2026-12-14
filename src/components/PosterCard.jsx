@@ -2,12 +2,12 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Feather, Star } from 'lucide-react';
 import { formatScore, getPoster } from '../utils/tierHelpers';
-import { EASE_EDITORIAL, TRANSITION_LAYOUT } from '../utils/motionTokens';
+import { EASE_EDITORIAL } from '../utils/motionTokens';
 
 export default function PosterCard({ item, index = 0, onOpenModal }) {
   const hasReview = Boolean(item.review && item.review.trim().length > 0);
   const isMasterpiece = item.score >= 10.0;
-  const enterDelay = Math.min(index * 0.018, 0.22);
+  const enterDelay = Math.min(index * 0.015, 0.18);
   const posterSrc = getPoster(item);
   const [imgLoaded, setImgLoaded] = useState(false);
   const imgRef = useRef(null);
@@ -22,16 +22,14 @@ export default function PosterCard({ item, index = 0, onOpenModal }) {
   return (
     <div className="poster-card-deferred">
       <motion.article
-        layout="position"
-        initial={{ opacity: 0, y: 12, scale: 0.97 }}
+        initial={{ opacity: 0, y: 10, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         whileHover={{ y: -3 }}
         whileTap={{ scale: 0.985 }}
         transition={{
-          layout: TRANSITION_LAYOUT,
-          opacity: { duration: 0.22, delay: enterDelay, ease: EASE_EDITORIAL },
-          y: { duration: 0.26, delay: enterDelay, ease: EASE_EDITORIAL },
-          scale: { duration: 0.26, delay: enterDelay, ease: EASE_EDITORIAL },
+          opacity: { duration: 0.2, delay: enterDelay, ease: EASE_EDITORIAL },
+          y: { duration: 0.22, delay: enterDelay, ease: EASE_EDITORIAL },
+          scale: { duration: 0.22, delay: enterDelay, ease: EASE_EDITORIAL },
         }}
         onClick={() => onOpenModal(item)}
         onKeyDown={(e) => {

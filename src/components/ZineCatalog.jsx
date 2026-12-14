@@ -31,7 +31,7 @@ function EditorialFeatureCard({ item, isLead = false, onOpenModal, vaultMode }) 
       tabIndex={0}
       role="button"
       aria-label={`${item.title}, оценка ${formatScore(item.score)}`}
-      className={`group bg-surface-card border border-hairline hover:border-accent-border rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:gap-5 cursor-pointer transition-[border-color,box-shadow,background-color] duration-150 shadow-card-rest hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-border ${
+      className={`group bg-surface-card border border-hairline hover:border-accent-border rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:gap-5 cursor-pointer transition-[transform,border-color,box-shadow,background-color] duration-150 active:scale-[0.99] shadow-card-rest hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-border ${
         isLead ? 'lg:col-span-2 lg:p-6 lg:gap-7' : ''
       }`}
     >
