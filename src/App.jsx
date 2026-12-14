@@ -163,17 +163,15 @@ export default function App() {
       .then(() => {
         const clipPath = [
           `circle(0% at ${xPct}% ${yPct}%)`,
-          `circle(145% at ${xPct}% ${yPct}%)`,
+          `circle(125% at ${xPct}% ${yPct}%)`,
         ];
         root.animate(
           {
             clipPath: isReverse ? [...clipPath].reverse() : clipPath,
           },
           {
-            duration: isReverse ? 460 : 540,
-            easing: isReverse
-              ? 'cubic-bezier(0.76, 0, 0.24, 1)'
-              : 'cubic-bezier(0.16, 1, 0.3, 1)',
+            duration: isReverse ? 500 : 560,
+            easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
             fill: 'forwards',
             pseudoElement: isReverse
               ? '::view-transition-old(root)'
