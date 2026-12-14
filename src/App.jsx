@@ -172,8 +172,11 @@ export default function App() {
             clipPath: isReverse ? [...clipPath].reverse() : clipPath,
           },
           {
-            duration: 480,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            duration: isReverse ? 460 : 540,
+            easing: isReverse
+              ? 'cubic-bezier(0.76, 0, 0.24, 1)'
+              : 'cubic-bezier(0.16, 1, 0.3, 1)',
+            fill: 'forwards',
             pseudoElement: isReverse
               ? '::view-transition-old(root)'
               : '::view-transition-new(root)',
