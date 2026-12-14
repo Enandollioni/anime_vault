@@ -124,6 +124,8 @@ export default function App() {
     document.body.classList.add(vaultMode === 'cinema' ? 'mode-cinema' : 'mode-anime');
   }, [vaultMode]);
 
+  const themeTransitionRef = useRef({ id: 0, vt: null, anim: null });
+
   const handleToggleTheme = useCallback((e) => {
     const nextTheme = theme === 'paper' ? 'dark' : 'paper';
     const prefersReduced =
@@ -139,6 +141,12 @@ export default function App() {
       return;
     }
 
+    // Abort any in-flight transition cleanly so stale callbacks cannot clobber classes
+    const prev = themeTransitionRef.current;
+    prev.anim?.cancel?.();
+    prev.vt?.skipTransition?.();
+
+    const id = prev.id + 1;
     const rect = e?.currentTarget?.getBoundingClientRect?.();
     const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
     const y = rect ? rect.top + rect.height / 2 : 0;
@@ -148,24 +156,25 @@ export default function App() {
     const isReverse = nextTheme === 'dark';
     const root = document.documentElement;
     root.classList.add('theme-transitioning');
-    if (isReverse) {
-      root.classList.add('theme-transition-reverse');
-    }
+    root.classList.toggle('theme-transition-reverse', isReverse);
 
-    const transition = document.startViewTransition(() => {
+    const vt = document.startViewTransition(() => {
       flushSync(() => {
         setTheme(nextTheme);
       });
       root.classList.toggle('theme-paper', nextTheme === 'paper');
     });
 
-    transition.ready
+    themeTransitionRef.current = { id, vt, anim: null };
+
+    vt.ready
       .then(() => {
+        if (themeTransitionRef.current.id !== id) return;
         const clipPath = [
           `circle(0% at ${xPct}% ${yPct}%)`,
           `circle(125% at ${xPct}% ${yPct}%)`,
         ];
-        root.animate(
+        const anim = root.animate(
           {
             clipPath: isReverse ? [...clipPath].reverse() : clipPath,
           },
@@ -178,12 +187,18 @@ export default function App() {
               : '::view-transition-new(root)',
           }
         );
+        themeTransitionRef.current.anim = anim;
       })
       .catch(() => {});
 
-    transition.finished.finally(() => {
-      root.classList.remove('theme-transition-reverse', 'theme-transitioning');
-    });
+    vt.finished
+      .catch(() => {})
+      .finally(() => {
+        if (themeTransitionRef.current.id === id) {
+          themeTransitionRef.current.anim?.cancel?.();
+          root.classList.remove('theme-transition-reverse', 'theme-transitioning');
+        }
+      });
   }, [theme]);
 
   // Mode Switcher handler (resets filters cleanly)
