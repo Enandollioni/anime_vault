@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useDeferredValue, useCallback, Suspense, lazy } from 'react';
+import { flushSync } from 'react-dom';
 import { MotionConfig, motion, AnimatePresence } from 'framer-motion';
 import { TRANSITION_FAST } from './utils/motionTokens';
 import animeData from './data/animeData.json';
@@ -123,9 +124,68 @@ export default function App() {
     document.body.classList.add(vaultMode === 'cinema' ? 'mode-cinema' : 'mode-anime');
   }, [vaultMode]);
 
-  const handleToggleTheme = () => {
-    setTheme((prev) => (prev === 'paper' ? 'dark' : 'paper'));
-  };
+  const handleToggleTheme = useCallback((e) => {
+    const nextTheme = theme === 'paper' ? 'dark' : 'paper';
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
+    if (
+      typeof document === 'undefined' ||
+      !document.startViewTransition ||
+      prefersReduced
+    ) {
+      setTheme(nextTheme);
+      return;
+    }
+
+    const rect = e?.currentTarget?.getBoundingClientRect?.();
+    const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+    const y = rect ? rect.top + rect.height / 2 : 0;
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const isReverse = nextTheme === 'dark';
+    const root = document.documentElement;
+    root.classList.add('theme-transitioning');
+    if (isReverse) {
+      root.classList.add('theme-transition-reverse');
+    }
+
+    const transition = document.startViewTransition(() => {
+      flushSync(() => {
+        setTheme(nextTheme);
+      });
+      root.classList.toggle('theme-paper', nextTheme === 'paper');
+    });
+
+    transition.ready
+      .then(() => {
+        const clipPath = [
+          `circle(0px at ${x}px ${y}px)`,
+          `circle(${endRadius}px at ${x}px ${y}px)`,
+        ];
+        root.animate(
+          {
+            clipPath: isReverse ? [...clipPath].reverse() : clipPath,
+          },
+          {
+            duration: 480,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: isReverse
+              ? '::view-transition-old(root)'
+              : '::view-transition-new(root)',
+          }
+        );
+      })
+      .catch(() => {});
+
+    transition.finished.finally(() => {
+      root.classList.remove('theme-transition-reverse', 'theme-transitioning');
+    });
+  }, [theme]);
 
   // Mode Switcher handler (resets filters cleanly)
   const handleSetVaultMode = (newMode) => {

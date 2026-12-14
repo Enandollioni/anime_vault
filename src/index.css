@@ -199,3 +199,32 @@ body.modal-scroll-lock {
   color: var(--text-secondary);
   margin: 1rem 0;
 }
+
+/* Circular View Transition wave for theme toggle */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 2147483646;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+.theme-transition-reverse::view-transition-old(root) {
+  z-index: 2147483646;
+}
+
+.theme-transition-reverse::view-transition-new(root) {
+  z-index: 1;
+}
+
+.theme-transitioning *,
+.theme-transitioning *::before,
+.theme-transitioning *::after {
+  transition: none !important;
+}
