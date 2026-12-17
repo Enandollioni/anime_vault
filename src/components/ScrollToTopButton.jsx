@@ -26,7 +26,7 @@ export default function ScrollToTopButton() {
           exit={{ opacity: 0, y: 10, scale: 0.92 }}
           transition={reduce ? { duration: 0 } : TRANSITION_FAST}
           whileHover={{ y: -2 }}
-          whileTap={{ scale: 0.94 }}
+          whileTap={{ opacity: 0.82 }}
           onClick={() => window.scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' })}
           aria-label="Наверх"
           title="Наверх"

@@ -1,4 +1,12 @@
 html { scrollbar-gutter: stable; }
+/* Radix also compensates for a hidden scrollbar. Keep only the space
+   reserved by the viewport, and retain Radix's fallback in older browsers. */
+@supports (scrollbar-gutter: stable) {
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+    --removed-body-scroll-bar-size: 0px;
+  }
+}
 body { font-family: 'Onest Variable', sans-serif; }
 button, label:has(input[type=checkbox]) { cursor: pointer; }
 button:disabled { cursor: default; opacity: .5; }
@@ -147,7 +155,7 @@ button:disabled { cursor: default; opacity: .5; }
   font-weight: 550;
   justify-content: center;
   gap: 8px;
-  transition: filter .16s, transform .16s var(--ease-editorial);
+  transition: filter .16s;
 }
 .feature .solid-button { width: 168px; color: #211a10; background: #f6cd86; }
 .mode-cinema .feature .solid-button { width: 208px; background: #b4e8f7; }
@@ -161,7 +169,7 @@ button:disabled { cursor: default; opacity: .5; }
   border-radius: 50%;
   display: grid;
   place-items: center;
-  transition: background-color .16s, transform .16s var(--ease-editorial);
+  transition: background-color .16s, opacity .16s;
 }
 .feature-pagination > button:hover { background: #10131bee; }
 .feature-pagination svg { width: 20px; }
@@ -214,8 +222,9 @@ button:disabled { cursor: default; opacity: .5; }
   border-radius: 14px;
   overflow: hidden;
   box-shadow: var(--shadow-panel);
-  transform-origin: var(--radix-select-content-transform-origin);
+  --menu-offset: -5px;
 }
+.filter-menu[data-side=top] { --menu-offset: 5px; }
 .filter-options { padding: 4px; }
 .filter-scroll { height: 24px; display: grid; place-items: center; color: var(--text-muted); }
 .filter-option {
@@ -428,15 +437,15 @@ button:disabled { cursor: default; opacity: .5; }
 .reader-copy { animation-delay: 100ms; }
 .feature-description p { animation-delay: 45ms; }
 .reader-page[data-incoming=false] [data-reader-cover] { animation: focus-cover .38s var(--ease-editorial) backwards; }
-.poster, .reader-panel button, .filter-select { transition: transform .16s var(--ease-editorial), background-color .16s, border-color .16s, color .16s; }
-.poster:active, .reader-panel button:enabled:active, .filter-select:active { transform: scale(.976); }
+.poster, .reader-panel button { transition: opacity .13s, background-color .16s, color .16s; }
+.poster:active, .reader-panel button:enabled:active, .feature-pagination > button:active { opacity: .82; }
 .filter-menu[data-state=open] { animation: menu-in .18s var(--ease-editorial); }
 .filter-menu[data-state=closed] { animation: menu-out .12s ease forwards; }
-.solid-button:active, .feature-pagination > button:active { transform: scale(.96); }
+.solid-button:active { filter: brightness(.92); }
 @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
 @keyframes focus-cover { from { opacity: .4; transform: translateY(8px) scale(.965); } }
-@keyframes menu-in { from { opacity: 0; transform: scale(.965); } }
-@keyframes menu-out { to { opacity: 0; transform: scale(.98); } }
+@keyframes menu-in { from { opacity: 0; transform: translateY(var(--menu-offset)); } }
+@keyframes menu-out { to { opacity: 0; transform: translateY(var(--menu-offset)); } }
 @keyframes dim { from { opacity: 0; } }
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after, .reduce-motion dialog::backdrop {
   animation: none !important;
