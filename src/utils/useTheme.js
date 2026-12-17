@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
+export function themeWave(width, height, x, y) {
+  const center = `${100 * x / width}% ${100 * y / height}%`;
+  const farthest = Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
+  // CSS circle() percentages use the diagonal divided by √2. Extend past
+  // the last corner by two CSS pixels to cover subpixel rounding.
+  const basis = Math.hypot(width, height) / Math.SQRT2;
+  const radius = 100 * (farthest + 2) / basis;
+  return [`circle(0% at ${center})`, `circle(${radius}% at ${center})`];
+}
+
 export default function useTheme(vaultMode, prefersReduced) {
   const [theme, setTheme] = useState(() => {
     try {
@@ -56,8 +66,7 @@ export default function useTheme(vaultMode, prefersReduced) {
     const rect = e?.currentTarget?.getBoundingClientRect?.();
     const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
     const y = rect ? rect.top + rect.height / 2 : 0;
-    const xPct = ((x / window.innerWidth) * 100).toFixed(2);
-    const yPct = ((y / window.innerHeight) * 100).toFixed(2);
+    const clipPath = themeWave(window.innerWidth, window.innerHeight, x, y);
 
     const isReverse = nextTheme === 'dark';
     const root = document.documentElement;
@@ -76,10 +85,6 @@ export default function useTheme(vaultMode, prefersReduced) {
     vt.ready
       .then(() => {
         if (themeTransitionRef.current.id !== id) return;
-        const clipPath = [
-          `circle(0% at ${xPct}% ${yPct}%)`,
-          `circle(125% at ${xPct}% ${yPct}%)`,
-        ];
         const anim = root.animate(
           {
             clipPath: isReverse ? [...clipPath].reverse() : clipPath,
