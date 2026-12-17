@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
+import { useReducedMotionConfig } from 'framer-motion';
 
 export default function AnimatedNumber({ value, decimals = 0, duration = 360 }) {
   const target = Number(value) || 0;
   const [displayValue, setDisplayValue] = useState(target);
+  const prefersReduced = useReducedMotionConfig();
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     if (prefersReduced) {
       setDisplayValue(target);
       return;
@@ -35,7 +36,7 @@ export default function AnimatedNumber({ value, decimals = 0, duration = 360 }) 
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
-  }, [target, duration]);
+  }, [target, duration, prefersReduced]);
 
   if (decimals > 0) {
     return <>{displayValue.toFixed(decimals)}</>;

@@ -2,7 +2,14 @@ import React from 'react';
 import * as Select from '@radix-ui/react-select';
 import { motion } from 'framer-motion';
 import { TRANSITION_LAYOUT } from '../utils/motionTokens';
-import { CalendarDays, Check, ChevronDown, ChevronUp, Clapperboard, Drama, LayoutGrid, List, BookOpenText, Star, Shuffle, X } from 'lucide-react';
+import { ArrowUpDown, CalendarDays, Check, ChevronDown, ChevronUp, Clapperboard, Drama, LayoutGrid, List, BookOpenText, Star, Shuffle, X } from 'lucide-react';
+
+const sortOptions = [
+  ['highest', 'Оценка по убыванию'],
+  ['lowest', 'Оценка по возрастанию'],
+  ['newest', 'Сначала новые'],
+  ['title', 'По названию'],
+];
 
 const layouts = [
   ['zine', 'Журнал', BookOpenText],
@@ -75,6 +82,8 @@ export default function CurationBar({ route, items, tiers, count, onChange, hasF
           options={scores} onSelect={tier => onChange({ tier })} />
         <Filter icon={CalendarDays} label="Все годы" value={route.year ? String(route.year) : 'all'}
           options={years.map(year => [String(year), year])} onSelect={year => onChange({ year: Number(year) || null })} />
+        <Filter icon={ArrowUpDown} label="Порядок архива" value={route.sort}
+          options={sortOptions} onSelect={sort => onChange({ sort })} />
         <label className="review-toggle">
           <input type="checkbox" checked={route.reviews} onChange={e => onChange({ reviews: e.target.checked })} />
           Только с эссе

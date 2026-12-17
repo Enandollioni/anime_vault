@@ -1,3 +1,4 @@
+html { scrollbar-gutter: stable; }
 body { font-family: 'Onest Variable', sans-serif; }
 button, label:has(input[type=checkbox]) { cursor: pointer; }
 button:disabled { cursor: default; opacity: .5; }
@@ -99,12 +100,15 @@ button:disabled { cursor: default; opacity: .5; }
   inset: var(--bottom) 44% var(--bottom) var(--gutter);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 20px minmax(0, 1fr) 32px 3.1em 44px;
+  grid-template-rows: 20px minmax(0, 1fr) 44px;
   gap: 16px;
   justify-items: start;
   align-items: center;
   font-size: clamp(16px, 1.2vw, 18px);
 }
+.feature-story, .feature-description { display: grid; grid-template-columns: minmax(0,1fr); gap: inherit; }
+.feature-story { place-self: stretch; grid-template-rows: minmax(0,1fr); }
+.feature-description { grid-template-rows: minmax(0,1fr) 32px 3.1em; align-items: center; justify-items: start; }
 .byline { color: #f7dba8; font-size: 14px; font-weight: 500; gap: 8px; }
 .mode-cinema .byline { color: #bfeeff; }
 .feature h1 {
@@ -355,7 +359,7 @@ button:disabled { cursor: default; opacity: .5; }
   .scene { height: 224px; object-position: var(--mobile-focus,50%) center; }
   .scene[data-cover=apollo] { object-position: var(--mobile-focus) center; }
   .scenes::after { background: linear-gradient(180deg, transparent 64px, #0d111b99 136px, #0d111b 224px); }
-  .feature-copy { inset: 144px var(--gutter) var(--bottom); gap: 8px; grid-template-rows: 20px minmax(0, 1fr) 32px 3.1em 40px; }
+  .feature-copy { inset: 144px var(--gutter) var(--bottom); gap: 8px; grid-template-rows: 20px minmax(0, 1fr) 40px; }
   .feature h1 { font-size: 36px; }
   .feature .long-title { font-size: 24px; }
   .byline { font-size: 13px; color: #ffdfab; }
@@ -366,8 +370,10 @@ button:disabled { cursor: default; opacity: .5; }
   .solid-button { font-size: 14px; padding-inline: 12px; height: 40px; }
   .feature .solid-button { width: 148px; }
   .mode-cinema .feature .solid-button { width: 176px; }
-  .filters { gap: 4px 8px; }
-  .filter-select { flex: 1 0 auto; justify-content: space-between; gap: 4px; padding-inline: 8px; }
+  .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .filters .random-pick:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; margin-left: 0; }
+  .filter-select { justify-content: space-between; gap: 4px; padding-inline: 8px; }
+  .filter-select > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .filter-select .disclosure { margin-left: 0; }
   .filter-option { min-height: 44px; }
   .poster-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px 12px; }
@@ -380,27 +386,59 @@ button:disabled { cursor: default; opacity: .5; }
 @media (max-width: 375px) {
   .brand span { display: none; }
   .archive-switch button { font-size: 13px; padding-inline: 12px; }
-  .filter-select { padding-inline: 6px; font-size: 12px; }
+  .filter-select { padding-inline: 6px; }
+  .filters { font-size: 12px; }
   .feature { --gutter: 14px; }
   .feature .long-title { font-size: 22px; }
   .mode-cinema .feature .solid-button { width: 160px; font-size: 13px; padding: 0; }
   .layouts button { padding-inline: 10px; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .feature h1, .feature p, .catalog-results, .enter-section {
-    animation: arrive .28s var(--ease-editorial) both;
-  }
-  .feature p { animation-delay: 40ms; }
-  .filter-menu[data-state=open] { animation: menu-in .18s var(--ease-editorial); }
-  .filter-menu[data-state=closed] { animation: menu-out .12s ease forwards; }
-  dialog[open] { animation: arrive .22s var(--ease-editorial); }
-  dialog[open]::backdrop { animation: dim .2s ease; }
-  .solid-button:active, .feature-pagination > button:active { transform: scale(.96); }
+.reader-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 10px;
+  overflow: hidden;
+  background: transparent;
+  border: 0;
 }
-@keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
+.reader-dialog[open] { display: grid; place-items: center; }
+.reader-dialog::backdrop { background: #05070bc4; backdrop-filter: blur(10px); animation: dim .26s ease; transition: opacity .16s; }
+.reader-panel { height: min(92dvh, 760px); }
+.reader-progress { position: absolute; bottom: -1px; inset-inline: 0; height: 2px; background: var(--accent); transform-origin: left; }
+.reader-panel article { scrollbar-gutter: stable; }
+.reader-page { grid-template-rows: auto 1fr; }
+.cover-flight {
+  position: fixed;
+  object-fit: cover;
+  pointer-events: none;
+  border-radius: 8px;
+  box-shadow: var(--shadow-card-hover);
+}
+[data-catalog-item][data-waiting]:not(:focus-within) { opacity: 0; }
+.reader-dialog[data-closing=true]::backdrop { opacity: 0; animation: none; }
+.reader-title, .reader-copy, .reader-score, .feature-description p {
+  animation: arrive .3s var(--ease-editorial) backwards;
+}
+.reader-title { animation-delay: 55ms; }
+.reader-copy { animation-delay: 100ms; }
+.feature-description p { animation-delay: 45ms; }
+.reader-page[data-incoming=false] [data-reader-cover] { animation: focus-cover .38s var(--ease-editorial) backwards; }
+.poster, .reader-panel button, .filter-select { transition: transform .16s var(--ease-editorial), background-color .16s, border-color .16s, color .16s; }
+.poster:active, .reader-panel button:enabled:active, .filter-select:active { transform: scale(.976); }
+.filter-menu[data-state=open] { animation: menu-in .18s var(--ease-editorial); }
+.filter-menu[data-state=closed] { animation: menu-out .12s ease forwards; }
+.solid-button:active, .feature-pagination > button:active { transform: scale(.96); }
+@keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+@keyframes focus-cover { from { opacity: .4; transform: translateY(8px) scale(.965); } }
 @keyframes menu-in { from { opacity: 0; transform: scale(.965); } }
 @keyframes menu-out { to { opacity: 0; transform: scale(.98); } }
 @keyframes dim { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after, .reduce-motion dialog::backdrop {
+  animation: none !important;
+  transition: none !important;
 }

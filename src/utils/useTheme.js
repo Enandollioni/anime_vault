@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
-export default function useTheme(vaultMode) {
+export default function useTheme(vaultMode, prefersReduced) {
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem('anime-vault-theme') === 'paper' ? 'paper' : 'dark';
@@ -37,9 +37,6 @@ export default function useTheme(vaultMode) {
 
   const handleToggleTheme = useCallback((e) => {
     const nextTheme = theme === 'paper' ? 'dark' : 'paper';
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
     if (
       typeof document === 'undefined' ||
@@ -108,7 +105,7 @@ export default function useTheme(vaultMode) {
           root.classList.remove('theme-transition-reverse', 'theme-transitioning');
         }
       });
-  }, [theme]);
+  }, [theme, prefersReduced]);
 
 
   return [theme, handleToggleTheme];

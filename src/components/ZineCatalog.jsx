@@ -21,11 +21,12 @@ function EditorialFeatureCard({ item, isLead = false, onOpenModal, vaultMode }) 
 
   return (
     <article
-      onClick={() => onOpenModal(item)}
+      data-catalog-item=""
+      onClick={e => onOpenModal(item, e.currentTarget.querySelector('img'))}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          onOpenModal(item);
+          onOpenModal(item, e.currentTarget.querySelector('img'));
         }
       }}
       tabIndex={0}
@@ -125,10 +126,10 @@ function CompactArchiveRow({ item, onOpenModal }) {
   const hasReview = /[\p{L}\d]/u.test(item.review || '');
 
   return (
-    <div className="poster-card-deferred">
+    <div className="poster-card-deferred" data-catalog-item="">
       <button
         type="button"
-        onClick={() => onOpenModal(item)}
+        onClick={e => onOpenModal(item, e.currentTarget.querySelector('img'))}
         className="w-full text-left group flex items-center gap-3 p-2.5 rounded-lg bg-surface-card border border-hairline hover:border-hairline-strong hover:bg-surface-raised transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-border"
       >
         <img
@@ -195,8 +196,6 @@ export default function ZineCatalog({
         compact.push(item);
       }
     });
-
-    masterpieces.sort((a, b) => (b.score || 0) - (a.score || 0));
 
     return { masterpieces, gallery, compact };
   }, [items]);

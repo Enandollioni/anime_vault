@@ -33,6 +33,7 @@ export default function EditorialIndexList({ items, onOpenModal, catalogUrl = wi
             return (
               <tr
                 key={item.id}
+                data-catalog-item=""
                 className="group relative transition-colors hover:bg-surface-raised focus-within:bg-surface-raised"
               >
                 <td className="hidden text-center text-xs tabular-nums text-ink-muted sm:table-cell">

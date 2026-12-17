@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotionConfig } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 import { TRANSITION_FAST } from '../utils/motionTokens';
 
 export default function ScrollToTopButton() {
   const [visible, setVisible] = useState(false);
+  const reduce = useReducedMotionConfig();
 
   useEffect(() => {
     const onScroll = () => {
@@ -23,10 +24,10 @@ export default function ScrollToTopButton() {
           initial={{ opacity: 0, y: 12, scale: 0.92 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 10, scale: 0.92 }}
-          transition={TRANSITION_FAST}
+          transition={reduce ? { duration: 0 } : TRANSITION_FAST}
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.94 }}
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          onClick={() => window.scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' })}
           aria-label="Наверх"
           title="Наверх"
           className="fixed bottom-20 sm:bottom-8 right-5 sm:right-8 z-40 w-10 h-10 rounded-full bg-surface-raised/95 backdrop-blur-md border border-hairline-strong shadow-card-hover flex items-center justify-center text-ink-secondary hover:text-accent hover:border-accent-border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-border"

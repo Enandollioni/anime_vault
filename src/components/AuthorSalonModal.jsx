@@ -1,6 +1,9 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useIsPresent, useReducedMotionConfig, useScroll } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Edit3, ExternalLink, Film, Save, Star, X } from 'lucide-react';
 import { formatScore, getPoster, TIER_CONFIG } from '../utils/tierHelpers';
+import { flyCover, turn, useSwipe } from '../utils/vaultMotion';
+import { EASE_EDITORIAL } from '../utils/motionTokens';
 
 const statuses = {
   completed: 'Просмотрено',
@@ -141,9 +144,9 @@ function Details({ item }) {
 
 export default function AuthorSalonModal({
   item,
+  origin,
   onClose,
-  onNextReview,
-  onPrevReview,
+  onStep,
   hasPrevReview,
   hasNextReview,
   vaultMode = 'anime',
@@ -151,6 +154,11 @@ export default function AuthorSalonModal({
 }) {
   const dialogRef = useRef(null);
   const readerRef = useRef(null);
+  const landed = useRef(false);
+  const { scrollYProgress } = useScroll({ container: readerRef });
+  const direction = useRef(0);
+  const present = useIsPresent();
+  const reduce = useReducedMotionConfig();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savedId, setSavedId] = useState(null);
@@ -170,19 +178,38 @@ export default function AuthorSalonModal({
   }, []);
 
   useLayoutEffect(() => {
+    if (reduce || !origin) return;
+    if (!present && (!landed.current || readerRef.current.scrollTop > 0)) return;
+    return flyCover(dialogRef.current, origin, !present, () => { landed.current = true; });
+  }, [origin, reduce, present]);
+
+  // Reset scroll when the new page mounts, after the old page has faded.
+  const startPage = useCallback(node => {
+    if (node) node.parentElement.scrollTop = 0;
+  }, []);
+  useLayoutEffect(() => {
     readerRef.current.scrollTop = 0;
     readerRef.current.focus({ preventScroll: true });
-  }, [item.id, editing]);
+  }, [editing]);
+
+  function navigate(offset) {
+    if (!present || editing) return;
+    direction.current = offset;
+    onStep(offset);
+  }
+  const swipe = useSwipe(navigate);
 
   function handleKey(event) {
     if (event.key === '/') event.stopPropagation();
     if (editing || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-    if (event.key === 'ArrowRight' && hasNextReview) onNextReview();
-    if (event.key === 'ArrowLeft' && hasPrevReview) onPrevReview();
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      navigate(event.key === 'ArrowRight' ? 1 : -1);
+    }
   }
 
   function dismiss() {
-    if (saving) return;
+    if (saving || !present) return;
     if (editing) setEditing(false);
     else onClose();
   }
@@ -194,14 +221,20 @@ export default function AuthorSalonModal({
       onKeyDown={handleKey}
       onCancel={(event) => { event.preventDefault(); dismiss(); }}
       onClick={(event) => { if (event.target === event.currentTarget) dismiss(); }}
-      className="m-auto w-[calc(100%-1.25rem)] max-w-4xl max-h-none overflow-hidden rounded-2xl border border-hairline-strong bg-surface-card p-0 text-ink-primary shadow-panel backdrop:bg-black/70 backdrop:backdrop-blur-md max-sm:rounded-xl"
+      data-closing={!present}
+      className="reader-dialog text-ink-primary"
     >
-      <div className="flex max-h-[92dvh] flex-col">
-        <div className="flex shrink-0 items-center gap-1 border-b border-hairline px-3 py-2 sm:px-6 sm:py-3">
+      <motion.div className="reader-panel flex w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-hairline-strong bg-surface-card shadow-panel max-sm:rounded-xl"
+        initial={reduce ? false : origin ? { opacity: 0 } : { opacity: 0, scale: .964, y: 22 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: reduce ? 0 : .32, ease: EASE_EDITORIAL }}
+        exit={reduce ? undefined : { opacity: 0, scale: .978, y: 12, transition: { duration: origin ? .24 : .17, ease: EASE_EDITORIAL } }}>
+        <div className="relative flex shrink-0 items-center gap-1 border-b border-hairline px-3 py-2 sm:px-6 sm:py-3">
+          <motion.span aria-hidden="true" className="reader-progress" style={{ scaleX: scrollYProgress }} />
           <span className="mr-auto flex items-center gap-2 font-semibold tabular-nums text-accent">
             <span className="sr-only">Оценка</span>
             <Star size={16} fill="currentColor" aria-hidden="true" />
-            {formatScore(item.score)}
+            <span key={item.id} className="reader-score">{formatScore(item.score)}</span>
           </span>
           {canEdit && (
             <button type="button" onClick={() => { setSavedId(null); setEditing(!editing); }}
@@ -211,11 +244,11 @@ export default function AuthorSalonModal({
           )}
           {(hasPrevReview || hasNextReview) && !editing && (
             <>
-              <button type="button" onClick={onPrevReview} disabled={!hasPrevReview}
+              <button type="button" onClick={() => navigate(-1)} disabled={!hasPrevReview}
                 title="Предыдущее произведение (←)" className={iconButton}>
                 <ChevronLeft size={21} aria-hidden="true" />
               </button>
-              <button type="button" onClick={onNextReview} disabled={!hasNextReview}
+              <button type="button" onClick={() => navigate(1)} disabled={!hasNextReview}
                 title="Следующее произведение (→)" className={iconButton}>
                 <ChevronRight size={21} aria-hidden="true" />
               </button>
@@ -226,57 +259,61 @@ export default function AuthorSalonModal({
             <X size={20} aria-hidden="true" />
           </button>
         </div>
-        <article ref={readerRef} tabIndex={-1} aria-labelledby="modal-title"
-          className="min-h-0 overflow-y-auto overscroll-contain px-5 py-6 outline-none sm:p-8">
-          <div className="grid grid-cols-[4rem_minmax(0,1fr)] items-start gap-4 [overflow-wrap:anywhere] sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-8 md:grid-cols-[12rem_minmax(0,1fr)]">
-            <div className="relative grid aspect-[2/3] place-items-center overflow-hidden rounded-lg bg-surface-raised shadow-card-rest sm:row-span-2">
-              <Film size={24} className="text-ink-muted" aria-hidden="true" />
-              <img key={item.id} src={getPoster(item)} alt="" referrerPolicy="no-referrer"
-                width="216" height="324"
-                onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }}
-                className="absolute inset-0 h-full w-full object-cover" />
-            </div>
-            <div className="self-start">
-              <h2 id="modal-title" className="font-serif text-2xl font-semibold leading-tight tracking-tight sm:text-4xl">
-                {item.title}
-              </h2>
-              {item.title_orig && item.title_orig !== item.title && (
-                <p className="mt-1 text-sm text-ink-secondary sm:text-base">{item.title_orig}</p>
-              )}
-              <p className="mt-2 text-xs leading-relaxed text-ink-muted sm:text-sm">
-                {[item.type, item.year, length, item.age_limit, statuses[item.status]].filter(Boolean).join(' · ')}
-              </p>
-            </div>
-            <div className="col-span-2 space-y-6 sm:col-span-1 sm:col-start-2">
-              {editing ? (
-                <CuratorEditor item={item} vaultMode={vaultMode} saving={saving} setSaving={setSaving}
-                  onCancel={() => setEditing(false)}
-                  onSave={(updated) => {
-                    onUpdateItem(updated);
-                    setSavedId(item.id);
-                    setEditing(false);
-                  }} />
-              ) : (
-                <>
-                  {savedId === item.id && <p role="status" className="text-sm text-accent">Изменения сохранены</p>}
-                  {hasReview && (
-                    <section aria-label="Эссе" className="space-y-4 text-base leading-[1.75] sm:text-[17px]">
-                      <Prose text={item.review} />
-                    </section>
-                  )}
-                  {item.synopsis?.trim() && (
-                    <section aria-label="Синопсис" className="space-y-4 text-base leading-[1.7] text-ink-secondary">
-                      {hasReview && <h3 className="font-serif text-2xl font-semibold text-ink-primary">Синопсис</h3>}
-                      <Prose text={item.synopsis} />
-                    </section>
-                  )}
-                  <Details item={item} />
-                </>
-              )}
-            </div>
-          </div>
+        <article ref={readerRef} tabIndex={-1} aria-labelledby="modal-title" {...swipe}
+          className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-5 py-6 outline-none sm:p-8">
+          <AnimatePresence initial={false} custom={direction.current} mode="wait">
+            <motion.div key={item.id} ref={startPage} custom={direction.current} data-incoming={!!origin}
+              variants={reduce ? undefined : turn} initial="enter" animate="visible" exit="leave"
+              className="reader-page grid grid-cols-[4rem_minmax(0,1fr)] items-start gap-4 [overflow-wrap:anywhere] sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-8 md:grid-cols-[12rem_minmax(0,1fr)]">
+              <div data-reader-cover="" className="relative grid w-full aspect-[2/3] place-items-center overflow-hidden rounded-lg bg-surface-raised shadow-card-rest sm:row-span-2">
+                <Film size={24} className="text-ink-muted" aria-hidden="true" />
+                <img key={item.id} src={getPoster(item)} alt="" referrerPolicy="no-referrer"
+                  width="216" height="324"
+                  onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }}
+                  className="absolute inset-0 h-full w-full object-cover" />
+              </div>
+              <div className="reader-title self-start">
+                <h2 id="modal-title" aria-live="polite" className="font-serif text-2xl font-semibold leading-tight tracking-tight sm:text-4xl">
+                  {item.title}
+                </h2>
+                {item.title_orig && item.title_orig !== item.title && (
+                  <p className="mt-1 text-sm text-ink-secondary sm:text-base">{item.title_orig}</p>
+                )}
+                <p className="mt-2 text-xs leading-relaxed text-ink-muted sm:text-sm">
+                  {[item.type, item.year, length, item.age_limit, statuses[item.status]].filter(Boolean).join(' · ')}
+                </p>
+              </div>
+              <div className="reader-copy col-span-2 space-y-6 sm:col-span-1 sm:col-start-2">
+                {editing ? (
+                  <CuratorEditor item={item} vaultMode={vaultMode} saving={saving} setSaving={setSaving}
+                    onCancel={() => setEditing(false)}
+                    onSave={(updated) => {
+                      onUpdateItem(updated);
+                      setSavedId(item.id);
+                      setEditing(false);
+                    }} />
+                ) : (
+                  <>
+                    {savedId === item.id && <p role="status" className="text-sm text-accent">Изменения сохранены</p>}
+                    {hasReview && (
+                      <section aria-label="Эссе" className="space-y-4 text-base leading-[1.75] sm:text-[17px]">
+                        <Prose text={item.review} />
+                      </section>
+                    )}
+                    {item.synopsis?.trim() && (
+                      <section aria-label="Синопсис" className="space-y-4 text-base leading-[1.7] text-ink-secondary">
+                        {hasReview && <h3 className="font-serif text-2xl font-semibold text-ink-primary">Синопсис</h3>}
+                        <Prose text={item.synopsis} />
+                      </section>
+                    )}
+                    <Details item={item} />
+                  </>
+                )}
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </article>
-      </div>
+      </motion.div>
     </dialog>
   );
 }
