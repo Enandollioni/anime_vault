@@ -48,8 +48,7 @@ function EditorialFeatureCard({ item, isLead = false, onOpenModal, vaultMode }) 
           decoding="async"
           referrerPolicy="no-referrer"
           onError={(e) => {
-            e.currentTarget.onerror = null;
-            e.currentTarget.src = 'https://shikimori.one/assets/globals/missing_original.jpg';
+            e.currentTarget.style.visibility = 'hidden';
           }}
           className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
         />
@@ -71,10 +70,10 @@ function EditorialFeatureCard({ item, isLead = false, onOpenModal, vaultMode }) 
               <span>{item.year} г.</span>
             </>
           )}
-          {item.runtime ? (
+          {item.runtime || (item.episodes === 1 && item.duration) ? (
             <>
               <span>·</span>
-              <span>{item.runtime} мин</span>
+              <span>{item.runtime || item.duration} мин</span>
             </>
           ) : item.episodes ? (
             <>
@@ -102,22 +101,10 @@ function EditorialFeatureCard({ item, isLead = false, onOpenModal, vaultMode }) 
           <p className="text-xs text-ink-muted mt-0.5 line-clamp-1">{item.title_orig}</p>
         )}
 
-        {excerpt ? (
-          <p
-            className={`text-xs sm:text-[13px] text-ink-secondary leading-relaxed mt-3 border-l-2 border-accent-border pl-3 ${
-              isLead ? 'line-clamp-4 sm:text-sm' : 'line-clamp-3'
-            }`}
-          >
-            {excerpt}
-          </p>
-        ) : (
-          <p className="text-xs text-ink-muted italic mt-3">
-            Избранное произведение высшего эшелона коллекции.
-          </p>
-        )}
+        {excerpt && <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed mt-3 line-clamp-4">{excerpt}</p>}
 
         <div className="mt-auto pt-3 flex items-center gap-1.5 text-xs font-medium text-accent">
-          {item.review && item.review.trim().length > 0 ? (
+          {/[\p{L}\d]/u.test(item.review || '') ? (
             <>
               <Feather className="w-3.5 h-3.5 stroke-[1.5]" />
               <span>Читать эссе</span>
@@ -135,7 +122,7 @@ function EditorialFeatureCard({ item, isLead = false, onOpenModal, vaultMode }) 
 }
 
 function CompactArchiveRow({ item, onOpenModal }) {
-  const hasReview = Boolean(item.review && item.review.trim().length > 0);
+  const hasReview = /[\p{L}\d]/u.test(item.review || '');
 
   return (
     <div className="poster-card-deferred">
@@ -151,8 +138,7 @@ function CompactArchiveRow({ item, onOpenModal }) {
           decoding="async"
           referrerPolicy="no-referrer"
           onError={(e) => {
-            e.currentTarget.onerror = null;
-            e.currentTarget.src = 'https://shikimori.one/assets/globals/missing_original.jpg';
+            e.currentTarget.style.visibility = 'hidden';
           }}
           className="w-10 h-14 shrink-0 rounded object-cover bg-surface border border-hairline"
         />
@@ -186,62 +172,34 @@ function CompactArchiveRow({ item, onOpenModal }) {
 
 export default function ZineCatalog({
   items,
-  currentTier,
-  searchQuery,
   onOpenModal,
   vaultMode = 'anime'
 }) {
   const isCinema = vaultMode === 'cinema';
-  const isDefaultZineView = currentTier === 'all' && (!searchQuery || searchQuery.trim().length === 0);
 
   const sections = useMemo(() => {
-    if (!isDefaultZineView) return null;
-
     const masterpieces = [];
     const gallery = [];
     const compact = [];
+    const featuredTexts = new Set();
 
     items.forEach((item) => {
       const s = item.score || 0;
-      if (isCinema) {
-        if (s >= 10.0 && masterpieces.length < 8 && (item.review || item.synopsis)) {
-          masterpieces.push(item);
-        } else if (s >= 8.0) {
-          gallery.push(item);
-        } else {
-          compact.push(item);
-        }
+      const text = item.review?.trim() || item.synopsis?.trim();
+      if (s >= 10 && text && !featuredTexts.has(text) && masterpieces.length < 8) {
+        featuredTexts.add(text);
+        masterpieces.push(item);
+      } else if (s >= 8) {
+        gallery.push(item);
       } else {
-        if (s >= 10.8) {
-          masterpieces.push(item);
-        } else if (s >= 8.0) {
-          gallery.push(item);
-        } else {
-          compact.push(item);
-        }
+        compact.push(item);
       }
     });
 
     masterpieces.sort((a, b) => (b.score || 0) - (a.score || 0));
 
     return { masterpieces, gallery, compact };
-  }, [items, isDefaultZineView, isCinema]);
-
-  if (!isDefaultZineView || !sections) {
-    return (
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-5">
-        {items.map((item, idx) => (
-          <PosterCard
-            key={item.id}
-            item={item}
-            index={idx}
-            onOpenModal={onOpenModal}
-            vaultMode={vaultMode}
-          />
-        ))}
-      </div>
-    );
-  }
+  }, [items]);
 
   return (
     <div className="flex flex-col gap-10">
@@ -253,10 +211,10 @@ export default function ZineCatalog({
               id="zine-pantheon-heading"
               className="font-serif text-xl sm:text-2xl font-bold text-ink-primary tracking-tight"
             >
-              {isCinema ? 'Избранные шедевры · 10.0' : 'Пантеон куратора · 10.80+'}
+              {isCinema ? 'Избранные шедевры · 10.0' : 'Эссе из Пантеона'}
             </h2>
             <span className="font-mono text-xs text-accent">
-              {sections.masterpieces.length} {isCinema ? 'картин' : 'произведений'}
+              {sections.masterpieces.length}
             </span>
           </div>
 
@@ -282,19 +240,18 @@ export default function ZineCatalog({
               id="zine-gallery-heading"
               className="font-serif text-lg sm:text-xl font-semibold text-ink-primary tracking-tight"
             >
-              {isCinema ? 'Основная коллекция · 8.0–10.0' : 'Золотой фонд · S+ / S / A'}
+              {isCinema ? 'Основная коллекция · 8.0–10.0' : 'Золотой фонд · от 8 баллов'}
             </h2>
             <span className="font-mono text-xs text-ink-muted">
-              {sections.gallery.length} {isCinema ? 'картин' : 'тайтлов'}
+              {sections.gallery.length}
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-5">
-            {sections.gallery.map((item, idx) => (
+          <div className="poster-grid">
+            {sections.gallery.map((item) => (
               <PosterCard
                 key={item.id}
                 item={item}
-                index={idx}
                 onOpenModal={onOpenModal}
                 vaultMode={vaultMode}
               />
@@ -311,10 +268,10 @@ export default function ZineCatalog({
               id="zine-compact-heading"
               className="font-serif text-lg sm:text-xl font-semibold text-ink-primary tracking-tight"
             >
-              Архив и заметки · B / C / D–F и планы
+              Архив и планы
             </h2>
             <span className="font-mono text-xs text-ink-muted">
-              {sections.compact.length} {isCinema ? 'картин' : 'тайтлов'}
+              {sections.compact.length}
             </span>
           </div>
 

@@ -58,8 +58,8 @@ export const TIER_CONFIG = [
   },
   {
     key: 'unrated',
-    label: 'В планах',
-    title: 'В планах на просмотр',
+    label: 'Без оценки и в планах',
+    title: 'Без оценки и в планах',
     range: 'Запланированное',
     badgeClass: 'text-orange-400 border-orange-500/30',
     theme: 'orange',
@@ -124,8 +124,8 @@ export const CINEMA_TIER_CONFIG = [
   },
   {
     key: 'unrated',
-    label: 'В планах',
-    title: 'В планах на просмотр',
+    label: 'Без оценки и в планах',
+    title: 'Без оценки и в планах',
     range: 'Запланированное',
     badgeClass: 'text-cyan-400 border-cyan-500/30',
     theme: 'cyan',

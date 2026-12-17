@@ -1,9 +1,16 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Clock, Calendar, PieChart, Award, Star, Clapperboard, ArrowUpRight } from 'lucide-react';
-import { getTasteStyle } from '../utils/tierHelpers';
+import { CINEMA_TIER_CONFIG, TIER_CONFIG, getTasteStyle } from '../utils/tierHelpers';
 import { EASE_EDITORIAL, TRANSITION_ENTER, TRANSITION_FAST } from '../utils/motionTokens';
 import AnimatedNumber from './AnimatedNumber';
+
+const plurals = new Intl.PluralRules('ru');
+function workCount(count) {
+  const form = plurals.select(count);
+  const noun = form === 'one' ? 'работа' : form === 'few' ? 'работы' : 'работ';
+  return `${count} ${noun}`;
+}
 
 export default function CuratorLedger({
   allAnime,
@@ -25,10 +32,13 @@ export default function CuratorLedger({
   allAnime.forEach((a) => {
     if (a.year) yearCounts[a.year] = (yearCounts[a.year] || 0) + 1;
   });
-  const yearsAsc = Object.keys(yearCounts)
-    .map(Number)
-    .sort((a, b) => a - b);
-  const maxYearCount = Math.max(1, ...yearsAsc.map((y) => yearCounts[y]));
+  const recordedYears = Object.keys(yearCounts).map(Number);
+  const firstYear = Math.min(...recordedYears);
+  const lastYear = Math.max(...recordedYears);
+  const yearsAsc = recordedYears.length
+    ? Array.from({ length: lastYear - firstYear + 1 }, (_, index) => firstYear + index)
+    : [];
+  const maxYearCount = Math.max(1, ...Object.values(yearCounts));
 
   // Genre ranking for Taste Index
   const genreScores = {};
@@ -74,19 +84,22 @@ export default function CuratorLedger({
     .sort((a, b) => b.count - a.count || parseFloat(b.avg) - parseFloat(a.avg))
     .slice(0, 10);
 
-  // Watch Time Calculations
-  let totalHours = 2345;
-  let totalDaysNum = 97.7;
-  let totalItemsCount = 5829;
-  let avgMinutes = 24;
-
-  if (isCinema) {
-    const totalMinutes = allAnime.reduce((acc, a) => acc + (a.runtime || a.duration || 108), 0);
-    totalHours = Math.round(totalMinutes / 60);
-    totalDaysNum = Number((totalHours / 24).toFixed(1));
-    totalItemsCount = allAnime.length;
-    avgMinutes = Math.round(totalMinutes / Math.max(1, allAnime.length));
+  // Series with an unknown number of episodes cannot contribute a watch time.
+  let totalMinutes = 0;
+  let timedEpisodes = 0;
+  let completedEpisodes = 0;
+  for (const item of allAnime) {
+    if (item.status !== 'completed' || !(item.episodes > 0)) continue;
+    completedEpisodes += item.episodes;
+    const minutes = isCinema ? item.runtime ?? item.duration : item.duration;
+    if (minutes > 0) {
+      totalMinutes += item.episodes * minutes;
+      timedEpisodes += item.episodes;
+    }
   }
+  const totalHours = Math.round(totalMinutes / 60);
+  const totalDaysNum = totalMinutes / 1440;
+  const avgMinutes = timedEpisodes ? Math.round(totalMinutes / timedEpisodes) : null;
 
   // Structure breakdown data
   let breakdownData = [];
@@ -112,17 +125,13 @@ export default function CuratorLedger({
       .sort((a, b) => b[1] - a[1])
       .map(([label, count]) => ({ label, count }));
   } else {
-    breakdownData = [
-      { label: isCinema ? 'Шедевры 10' : 'Пантеон 10.xx', tierKey: 'S+', count: allAnime.filter((a) => a.score >= 10.0).length },
-      { label: isCinema ? 'Выдающиеся 9' : 'Выдающиеся 9.x', tierKey: 'S', count: allAnime.filter((a) => a.score >= 9.0 && a.score < 10.0).length },
-      { label: isCinema ? 'Золотой фонд 8' : 'Золотой фонд 8.x', tierKey: 'A', count: allAnime.filter((a) => a.score >= 8.0 && a.score < 9.0).length },
-      { label: isCinema ? 'Хорошие 7' : 'Хорошие 7.x', tierKey: 'B', count: allAnime.filter((a) => a.score >= 7.0 && a.score < 8.0).length },
-      { label: 'Средние 5–6', tierKey: 'C', count: allAnime.filter((a) => a.score >= 5.0 && a.score < 7.0).length },
-      { label: 'Архив 1–4', tierKey: 'D', count: allAnime.filter((a) => a.score > 0 && a.score < 5.0).length }
-    ];
+    const tiers = isCinema ? CINEMA_TIER_CONFIG : TIER_CONFIG;
+    breakdownData = tiers.map(({ label, key, filter }) => ({
+      label, tierKey: key, count: allAnime.filter(filter).length
+    }));
   }
 
-  const breakdownTotal = breakdownData.reduce((acc, d) => acc + d.count, 0);
+  const breakdownTotal = allAnime.length;
   const activeBarYear = hoveredYear || selectedYear;
 
   return (
@@ -131,14 +140,14 @@ export default function CuratorLedger({
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-5 rounded-xl bg-surface-card border border-hairline flex flex-col justify-between gap-2">
           <div className="flex items-center justify-between text-xs text-ink-muted">
-            <span>Чистый хронометраж</span>
+            <span>{isCinema ? 'Время просмотра фильмов' : 'Время просмотра'}</span>
             <Clock className="w-4 h-4 stroke-[1.5]" />
           </div>
           <div className="font-mono text-3xl font-semibold text-ink-primary tracking-tight">
-            <AnimatedNumber value={totalHours} /> <span className="text-base font-normal text-ink-secondary">ч</span>
+            {timedEpisodes ? <><AnimatedNumber value={totalHours} /> <span className="text-base font-normal text-ink-secondary">ч</span></> : '—'}
           </div>
           <div className="text-xs font-mono text-accent">
-            ≈ <AnimatedNumber value={totalDaysNum} decimals={1} /> суток просмотра
+            {timedEpisodes ? <>≈ <AnimatedNumber value={totalDaysNum} decimals={1} /> суток</> : 'Нет данных о длительности'}
           </div>
         </div>
 
@@ -148,10 +157,10 @@ export default function CuratorLedger({
             <Clapperboard className="w-4 h-4 stroke-[1.5]" />
           </div>
           <div className="font-mono text-3xl font-semibold text-ink-primary tracking-tight">
-            <AnimatedNumber value={totalItemsCount} />
+            <AnimatedNumber value={isCinema ? allAnime.length : completedEpisodes} />
           </div>
           <div className="text-xs text-ink-muted">
-            {isCinema ? 'Фильмы, сериалы и анимация' : 'Без учёта повторных просмотров'}
+            {isCinema ? 'Фильмы, сериалы и анимация' : 'Только завершённые работы'}
           </div>
         </div>
 
@@ -161,10 +170,10 @@ export default function CuratorLedger({
             <Award className="w-4 h-4 stroke-[1.5]" />
           </div>
           <div className="font-mono text-3xl font-semibold tracking-tight text-accent">
-            ~<AnimatedNumber value={avgMinutes} /> мин
+            {avgMinutes === null ? '—' : <>≈ <AnimatedNumber value={avgMinutes} /> мин</>}
           </div>
           <div className="text-xs text-ink-muted">
-            На одну единицу каталога
+            {isCinema ? 'На просмотренный фильм' : 'На один эпизод'}
           </div>
         </div>
       </section>
@@ -210,7 +219,7 @@ export default function CuratorLedger({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Dominant Bar Chart: Chronology by Year */}
         <section className="lg:col-span-2 p-6 rounded-xl bg-surface-card border border-hairline flex flex-col justify-between gap-5">
-          <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div className="flex flex-col gap-2">
             <div>
               <h2 className="font-sans font-semibold text-base text-ink-primary flex items-center gap-2">
                 <Calendar className="w-4 h-4 stroke-[1.5] text-accent" />
@@ -221,7 +230,7 @@ export default function CuratorLedger({
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex h-8 items-center gap-3">
               <AnimatePresence mode="wait">
                 {activeBarYear && (
                   <motion.div
@@ -232,9 +241,9 @@ export default function CuratorLedger({
                     transition={TRANSITION_FAST}
                     className="px-2.5 py-1 rounded-md bg-surface border border-hairline text-xs font-mono text-ink-primary"
                   >
-                    {activeBarYear} г.:{' '}
+                    {activeBarYear} г. ·{' '}
                     <span className="text-accent">
-                      {yearCounts[activeBarYear] || 0}
+                      {workCount(yearCounts[activeBarYear] || 0)}
                     </span>
                   </motion.div>
                 )}
@@ -251,67 +260,68 @@ export default function CuratorLedger({
             </div>
           </div>
 
-          {/* Muted Grid Bar Chart */}
-          <div className="relative h-56 flex items-end gap-1 pt-6 pb-2 border-b border-hairline overflow-x-auto no-scrollbar">
-            {/* Subtle horizontal reference lines */}
-            <div className="absolute inset-x-0 top-6 bottom-2 pointer-events-none flex flex-col justify-between">
-              <div className="border-t border-dashed border-hairline" />
-              <div className="border-t border-dashed border-hairline" />
-              <div className="border-t border-dashed border-hairline" />
+          {/* On narrow screens start at the most recent year, keeping bars in date order. */}
+          <div dir="rtl" className="overflow-x-auto pb-1">
+            <div dir="ltr" className="relative h-56 flex items-end gap-1 pt-6 pb-8 px-4" style={{ minWidth: yearsAsc.length * 16 + 32 }}>
+              {/* Subtle horizontal reference lines */}
+              <div className="absolute inset-x-0 top-6 bottom-8 pointer-events-none flex flex-col justify-between">
+                <div className="border-t border-dashed border-hairline" />
+                <div className="border-t border-dashed border-hairline" />
+                <div className="border-t border-dashed border-hairline" />
+              </div>
+
+              {yearsAsc.map((yr, idx) => {
+                const count = yearCounts[yr] || 0;
+                const pct = count / maxYearCount * 100;
+                const showLabel = idx === yearsAsc.length - 1 || (idx % 5 === 0 && yearsAsc.length - idx > 3);
+                const isSelected = selectedYear === yr;
+                const isHovered = hoveredYear === yr;
+                const isHighlight = isSelected || isHovered;
+
+                return (
+                  <button
+                    key={yr}
+                    type="button"
+                    disabled={!count}
+                    onMouseEnter={() => setHoveredYear(yr)}
+                    onFocus={() => setHoveredYear(yr)}
+                    onBlur={() => setHoveredYear(null)}
+                    onMouseLeave={() => setHoveredYear(null)}
+                    onClick={() => {
+                      if (onSelectYear) {
+                        onSelectYear(yr);
+                      } else {
+                        setSelectedYear(isSelected ? null : yr);
+                      }
+                    }}
+                    title={`${yr} г. — ${workCount(count)}`}
+                    aria-pressed={isSelected}
+                    className="group relative flex-1 min-w-[10px] h-full flex flex-col justify-end items-center cursor-pointer disabled:cursor-default focus-visible:outline-accent"
+                  >
+                    <div className="w-full flex items-end" style={{ height: `${pct}%` }}>
+                      <motion.div
+                        initial={{ scaleY: 0 }}
+                        animate={{ scaleY: 1 }}
+                        transition={{
+                          duration: 0.34,
+                          delay: Math.min(idx * 0.01, 0.22),
+                          ease: EASE_EDITORIAL
+                        }}
+                        className={`w-full h-full origin-bottom rounded-t-sm transition-colors duration-150 ${
+                          isHighlight
+                            ? 'bg-accent'
+                            : 'bg-ink-primary/25 hover:bg-ink-primary/45'
+                        }`}
+                      />
+                    </div>
+                    {showLabel && (
+                      <span aria-hidden="true" className="absolute top-full mt-2 text-[11px] font-mono text-ink-muted">{yr}</span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
-
-            {yearsAsc.map((yr, idx) => {
-              const count = yearCounts[yr];
-              const pct = Math.max(4, Math.round((count / maxYearCount) * 100));
-              const isSelected = selectedYear === yr;
-              const isHovered = hoveredYear === yr;
-              const isHighlight = isSelected || isHovered;
-
-              return (
-                <button
-                  key={yr}
-                  type="button"
-                  onMouseEnter={() => setHoveredYear(yr)}
-                  onMouseLeave={() => setHoveredYear(null)}
-                  onClick={() => {
-                    if (onSelectYear) {
-                      onSelectYear(yr);
-                    } else {
-                      setSelectedYear(isSelected ? null : yr);
-                    }
-                  }}
-                  title={`${yr} г. — ${count} работ`}
-                  className="group relative flex-1 min-w-[10px] h-full flex flex-col justify-end items-center cursor-pointer focus:outline-none"
-                >
-                  <div className="w-full flex items-end" style={{ height: `${pct}%` }}>
-                    <motion.div
-                      initial={{ scaleY: 0 }}
-                      animate={{ scaleY: 1 }}
-                      transition={{
-                        duration: 0.34,
-                        delay: Math.min(idx * 0.01, 0.22),
-                        ease: EASE_EDITORIAL
-                      }}
-                      className={`w-full h-full origin-bottom rounded-t-sm transition-colors duration-150 ${
-                        isHighlight
-                          ? 'bg-accent'
-                          : 'bg-ink-primary/25 hover:bg-ink-primary/45'
-                      }`}
-                    />
-                  </div>
-                </button>
-              );
-            })}
           </div>
-
-          {/* Axis Labels */}
-          {yearsAsc.length > 0 && (
-            <div className="flex items-center justify-between text-[11px] font-mono text-ink-muted">
-              <span>{yearsAsc[0]}</span>
-              <span>{yearsAsc[Math.floor(yearsAsc.length / 2)]}</span>
-              <span>{yearsAsc[yearsAsc.length - 1]}</span>
-            </div>
-          )}
         </section>
 
         {/* Ranked Structure List (Narrower Companion Block) */}
@@ -322,7 +332,7 @@ export default function CuratorLedger({
                 <PieChart className="w-4 h-4 stroke-[1.5] text-ink-secondary" />
                 Структура
               </h2>
-              <p className="text-xs text-ink-muted mt-0.5">Доли по категориям · Клик для перехода</p>
+              <p className="text-xs text-ink-muted mt-0.5">Доля от всего архива</p>
             </div>
 
             <div className="flex items-center gap-1 p-1 rounded-lg bg-surface border border-hairline text-xs">
@@ -330,6 +340,7 @@ export default function CuratorLedger({
                 <button
                   type="button"
                   onClick={() => setDonutMode('types')}
+                  aria-pressed={donutMode === 'types'}
                   className={`px-2.5 py-1 rounded-md transition-colors duration-150 cursor-pointer ${
                     donutMode === 'types'
                       ? 'bg-surface-raised text-ink-primary font-medium'
@@ -342,6 +353,7 @@ export default function CuratorLedger({
               <button
                 type="button"
                 onClick={() => setDonutMode('genres')}
+                aria-pressed={donutMode === 'genres'}
                 className={`px-2.5 py-1 rounded-md transition-colors duration-150 cursor-pointer ${
                   donutMode === 'genres'
                     ? 'bg-surface-raised text-ink-primary font-medium'
@@ -353,6 +365,7 @@ export default function CuratorLedger({
               <button
                 type="button"
                 onClick={() => setDonutMode('tiers')}
+                aria-pressed={donutMode === 'tiers'}
                 className={`px-2.5 py-1 rounded-md transition-colors duration-150 cursor-pointer ${
                   donutMode === 'tiers'
                     ? 'bg-surface-raised text-ink-primary font-medium'
@@ -401,7 +414,7 @@ export default function CuratorLedger({
                           ? 'bg-accent'
                           : 'bg-ink-primary/25 group-hover:bg-ink-primary/45'
                       }`}
-                      style={{ width: `${Math.max(2, pct)}%` }}
+                      style={{ width: `${pct}%` }}
                     />
                   </div>
                 </button>
@@ -466,8 +479,7 @@ export default function CuratorLedger({
                 </div>
 
                 <div className="flex items-center justify-between text-[11px] font-mono text-ink-muted w-full">
-                  <span>{item.count} {isCinema ? 'картин' : 'тайтлов'}</span>
-                  <span>ср. {item.avg.toFixed(2)}</span>
+                  <span>{workCount(item.count)}</span>
                 </div>
               </button>
             );

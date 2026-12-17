@@ -24,6 +24,7 @@ export function curatorPlugin() {
             res.setHeader('Content-Type', 'application/json');
             res.end(JSON.stringify({
               isLocal: true,
+              branch: execSync('git branch --show-current', { encoding: 'utf-8' }).trim(),
               hasUncommittedChanges: status.length > 0,
               uncommittedFiles: status,
               lastCommit
@@ -107,6 +108,9 @@ export function curatorPlugin() {
         // 3. One-click deploy to GitHub
         if (url === '/api/curator/deploy' && req.method === 'POST') {
           try {
+            if (execSync('git branch --show-current', { encoding: 'utf-8' }).trim() !== 'main') {
+              throw new Error('Публикация доступна из ветки main');
+            }
             execSync('git add src/data/animeData.json src/data/cinemaData.json', { encoding: 'utf-8' });
 
             const diff = execSync('git diff --cached --name-only', { encoding: 'utf-8' }).trim();

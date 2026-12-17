@@ -38,9 +38,9 @@ export default {
         }
       },
       fontFamily: {
-        serif: ['"Libre Bodoni"', 'Georgia', 'serif'],
-        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        serif: ['"Lora Variable"', 'Georgia', 'serif'],
+        sans: ['"Onest Variable"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        mono: ['"Onest Variable"', 'monospace'],
       },
       boxShadow: {
         'card-rest': 'var(--shadow-card-rest)',
