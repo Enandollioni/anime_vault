@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { ChartNoAxesColumn, Moon, Search, Sun, X } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { TRANSITION_LAYOUT } from '../utils/motionTokens';
+import { ChartNoAxesColumn, Library, Moon, Search, Sun, X } from 'lucide-react';
 
 export function CuratorTools() {
   const [isDeploying, setIsDeploying] = useState(false);
@@ -46,22 +48,36 @@ export function CuratorTools() {
   );
 }
 
-export default function Masthead({ mode, analytics, onMode, onAnalytics, theme, onToggleTheme, query, searchRef, onQuery }) {
+function NavChoice({ group, active, onClick, children }) {
+  return (
+    <button aria-pressed={active} onClick={onClick}>
+      {active && <motion.span className="current-choice" layoutId={group} transition={TRANSITION_LAYOUT} />}
+      {children}
+    </button>
+  );
+}
+
+export default function Masthead({ mode, tab, onHome, onMode, onTab, theme, onToggleTheme, query, searchRef, onQuery }) {
   const paper = theme === 'paper';
   const anime = mode === 'anime';
   return (
     <header className="masthead">
       <div className="vault-shell topbar">
-        <button className="brand" onClick={() => onMode(mode)} aria-label="На главную">
-          <img src={import.meta.env.BASE_URL + 'favicon.svg'} width="36" height="36" alt="" />
-          {anime ? 'Anime Vault' : 'Cinema Vault'}
+        <button className="brand" onClick={onHome} aria-label="На главную">
+          <img src={import.meta.env.BASE_URL + 'favicon.svg?v=2'} width="36" height="36" alt="" />
+          <span>{anime ? 'Anime Vault' : 'Cinema Vault'}</span>
         </button>
+        <div className="archive-switch" role="group" aria-label="Архив">
+          <NavChoice group="archive" active={anime} onClick={() => onMode('anime')}>Аниме</NavChoice>
+          <NavChoice group="archive" active={!anime} onClick={() => onMode('cinema')}>Кино и сериалы</NavChoice>
+        </div>
         <nav aria-label="Разделы">
-          <button aria-pressed={anime && !analytics} onClick={() => onMode('anime')}>Аниме</button>
-          <button aria-pressed={!anime && !analytics} onClick={() => onMode('cinema')}>Кино и сериалы</button>
-          <button aria-pressed={analytics} onClick={onAnalytics}>
-            <ChartNoAxesColumn size={17} strokeWidth={2.4} />Аналитика
-          </button>
+          <NavChoice group="section" active={tab === 'catalog'} onClick={() => onTab('catalog')}>
+            <Library size={16} />Каталог
+          </NavChoice>
+          <NavChoice group="section" active={tab === 'analytics'} onClick={() => onTab('analytics')}>
+            <ChartNoAxesColumn size={16} />Аналитика
+          </NavChoice>
         </nav>
         <div className="vault-search" role="search">
           <Search size={18} />

@@ -93,7 +93,7 @@ export default function App() {
     const restore = () => setRoute(readLocation());
     const shortcut = event => {
       if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || selected ||
-          event.target.closest('input, textarea, [contenteditable]') || !search.current) return;
+          event.target.closest('input, textarea, [contenteditable], [role="listbox"]') || !search.current) return;
       event.preventDefault();
       search.current.focus();
     };
@@ -143,14 +143,19 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <Masthead
-        mode={mode} analytics={tab === 'analytics'}
-        onMode={next => browse({ mode: next })}
-        onAnalytics={() => change({ tab: tab === 'analytics' ? 'catalog' : 'analytics' }, { push: true, top: true })}
+        mode={mode} tab={tab}
+        onHome={() => browse({})}
+        onMode={next => {
+          if (next !== mode) change({ ...clearFilters, mode: next, id: null }, { push: true, top: true });
+        }}
+        onTab={next => {
+          if (next !== tab) change({ tab: next }, { push: true, top: true });
+        }}
         theme={theme} onToggleTheme={toggleTheme}
         query={route.q} searchRef={search}
         onQuery={q => change({ q, tab: 'catalog' }, { top: true })}
       />
-      <main className="vault-shell">
+      <main key={mode + tab} className="vault-shell enter-section">
         {!archives[mode] ? (
           <div className="empty-results" role="status">
             {loadError ? <>
@@ -167,22 +172,24 @@ export default function App() {
               onReset={() => change(clearFilters, { top: true })}
               hasFilters={hasFilters} onRandom={randomTitle}
             />
-            {!filtered.length ? (
-              <div className="empty-results">
-                <h2>Ничего не нашлось</h2>
-                <button className="solid-button" onClick={() => change(clearFilters)}>Сбросить фильтры</button>
-              </div>
-            ) : view === 'zine' ? (
-              <ZineCatalog items={filtered}
-                onOpenModal={open} vaultMode={mode} />
-            ) : view === 'list' ? (
-              <EditorialIndexList items={filtered} catalogUrl={pageUrl({ ...route, id: null })}
-                onOpenModal={open} vaultMode={mode} />
-            ) : (
-              <div className="poster-grid">
-                {filtered.map(item => <PosterCard key={item.id} item={item} onOpenModal={open} />)}
-              </div>
-            )}
+            <div key={[view, route.year, route.type, route.genre, route.reviews, route.tier].join(':')} className="catalog-results">
+              {!filtered.length ? (
+                <div className="empty-results">
+                  <h2>Ничего не нашлось</h2>
+                  <button className="solid-button" onClick={() => change(clearFilters)}>Сбросить фильтры</button>
+                </div>
+              ) : view === 'zine' ? (
+                <ZineCatalog items={filtered}
+                  onOpenModal={open} vaultMode={mode} />
+              ) : view === 'list' ? (
+                <EditorialIndexList items={filtered} catalogUrl={pageUrl({ ...route, id: null })}
+                  onOpenModal={open} vaultMode={mode} />
+              ) : (
+                <div className="poster-grid">
+                  {filtered.map(item => <PosterCard key={item.id} item={item} onOpenModal={open} />)}
+                </div>
+              )}
+            </div>
           </>
         ) : (
           <Suspense fallback={<p>Загрузка аналитики…</p>}>

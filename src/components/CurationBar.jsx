@@ -1,5 +1,8 @@
 import React from 'react';
-import { CalendarDays, ChevronDown, Clapperboard, Drama, LayoutGrid, List, BookOpenText, Star, Shuffle, X, Music2 } from 'lucide-react';
+import * as Select from '@radix-ui/react-select';
+import { motion } from 'framer-motion';
+import { TRANSITION_LAYOUT } from '../utils/motionTokens';
+import { CalendarDays, Check, ChevronDown, ChevronUp, Clapperboard, Drama, LayoutGrid, List, BookOpenText, Star, Shuffle, X } from 'lucide-react';
 
 const layouts = [
   ['zine', 'Журнал', BookOpenText],
@@ -9,16 +12,32 @@ const layouts = [
 
 function Filter({ icon: Icon, label, value, options, onSelect }) {
   const selected = options.find(([key]) => key === value);
+  const title = selected?.[1] || label;
   return (
-    <label className="filter-select" data-active={value !== 'all'}>
-      <Icon size={16} />
-      <span>{selected?.[1] || label}</span>
-      <ChevronDown size={15} />
-      <select aria-label={label} value={value} onChange={event => onSelect(event.target.value)}>
-        <option value="all">{label}</option>
-        {options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}
-      </select>
-    </label>
+    <Select.Root value={value} onValueChange={onSelect}>
+      <Select.Trigger className="filter-select" data-active={value !== 'all'}
+        aria-label={selected ? label + ', ' + title : label}>
+        <Icon size={16} />
+        <span>{title}</span>
+        <ChevronDown className="disclosure" size={16} />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Content className="filter-menu" position="popper" sideOffset={8}
+          align="start" collisionPadding={12} aria-label={label}>
+          <Select.ScrollUpButton className="filter-scroll"><ChevronUp size={16} /></Select.ScrollUpButton>
+          <Select.Viewport className="filter-options">
+            {[['all', label], ...options].map(([key, text, detail]) => (
+              <Select.Item className="filter-option" key={key} value={key} textValue={String(text)}>
+                <Select.ItemText>{text}</Select.ItemText>
+                {detail && <span className="option-detail">{detail}</span>}
+                <Select.ItemIndicator className="option-check"><Check size={16} /></Select.ItemIndicator>
+              </Select.Item>
+            ))}
+          </Select.Viewport>
+          <Select.ScrollDownButton className="filter-scroll"><ChevronDown size={16} /></Select.ScrollDownButton>
+        </Select.Content>
+      </Select.Portal>
+    </Select.Root>
   );
 }
 
@@ -27,6 +46,11 @@ export default function CurationBar({ route, items, tiers, count, onChange, hasF
   const genres = [...new Set(items.flatMap(item => item.genres || []))].sort((a, b) => a.localeCompare(b, 'ru'));
   const years = [...new Set(items.map(item => item.year).filter(Boolean))].sort((a, b) => b - a);
   const types = [...new Set(items.map(item => item.type).filter(Boolean))];
+  const scores = tiers.map(tier => [
+    tier.key,
+    tier.label.replace(/ \d[\d.x-]*$/, ''),
+    tier.key === 'unrated' ? null : tier.range.replace(' — ', '–').replace(/\.0+(?=–|$)/g, ''),
+  ]);
   const heading = route.collection ? 'Музыка и взросление' : route.q ? 'Результаты поиска' : 'Каталог';
   return (
     <section className="curation" aria-label="Каталог и фильтры">
@@ -36,7 +60,8 @@ export default function CurationBar({ route, items, tiers, count, onChange, hasF
           {layouts.map(([key, label, Icon]) => (
             <button key={key} aria-label={label} title={label} aria-pressed={route.view === key}
               onClick={() => onChange({ view: key })}>
-              <Icon size={17} /><span>{label}</span>
+              {route.view === key && <motion.span layoutId="layout" className="current-choice" transition={TRANSITION_LAYOUT} />}
+              <Icon size={16} /><span className="layout-label">{label}</span>
             </button>
           ))}
         </div>
@@ -47,19 +72,13 @@ export default function CurationBar({ route, items, tiers, count, onChange, hasF
         <Filter icon={Drama} label="Все жанры" value={route.genre}
           options={genres.map(genre => [genre, genre])} onSelect={genre => onChange({ genre })} />
         <Filter icon={Star} label="Все оценки" value={route.tier}
-          options={tiers.map(tier => [tier.key, tier.label])} onSelect={tier => onChange({ tier })} />
+          options={scores} onSelect={tier => onChange({ tier })} />
         <Filter icon={CalendarDays} label="Все годы" value={route.year ? String(route.year) : 'all'}
           options={years.map(year => [String(year), year])} onSelect={year => onChange({ year: Number(year) || null })} />
         <label className="review-toggle">
           <input type="checkbox" checked={route.reviews} onChange={e => onChange({ reviews: e.target.checked })} />
           Только с эссе
         </label>
-        {!cinema && (
-          <button className="music-pick" aria-pressed={!!route.collection}
-            onClick={() => onChange({ collection: route.collection ? '' : 'music' })}>
-            <Music2 size={16} /> Музыка и взросление
-          </button>
-        )}
         {hasFilters && <button className="reset" onClick={onReset}><X size={15} />Сбросить</button>}
         <button className="random-pick" onClick={onRandom} disabled={!count}>
           <Shuffle size={17} />{cinema ? 'Случайная картина' : 'Случайный тайтл'}
