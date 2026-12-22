@@ -9421,5 +9421,163 @@
     "genres": [
       "Повседневность"
     ]
+  },
+  {
+    "id": 443,
+    "title": "Голубая шкатулка",
+    "title_orig": "Ao no Hako",
+    "score": 0.0,
+    "status": "completed",
+    "tier": "unrated",
+    "poster_url": "https://shikimori.io/system/animes/original/57181.jpg?1716148111",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/57181",
+    "shiki_id": 57181,
+    "episodes": 25,
+    "duration": 23,
+    "year": 2024,
+    "genres": [
+      "Сёнен",
+      "Романтика",
+      "Школа",
+      "Драма"
+    ],
+    "updated_at": "2026-12-22T18:50:14.615922Z"
+  },
+  {
+    "id": 444,
+    "title": "Голубая шкатулка 2",
+    "title_orig": "Ao no Hako Season 2",
+    "score": 10.0,
+    "status": "watching",
+    "tier": "S+",
+    "poster_url": "https://shikimori.io/uploads/poster/animes/61323/main_alt-c3cc9552588a6595110a6dd00167686b.jpeg",
+    "review": "Второй сезон ещё не закончен, но уже ощущается сильнее первого — явный кандидат на десятку с небольшим плюсом. Редкий любовный треугольник, который не бесит: проигравшую героиню здесь не делают намеренно хуже главной, она классно развита и показана (а в моём дубляже у неё вообще один из лучших голосов, что я слышал) — единственный треугольник из всего просмотренного, где я бы реально выбрал её.\n\nПомимо романтики цепляют живые диалоги, понятная мотивация и фоновые персонажи — работа по костюмам и причёскам на уровне: одежда реально передаёт характер и настроение сцены. Отдельный респект за картинку с уместным 3D, плотный звук (в спортивных сценах веришь каждому движению), музыку, омаж на «Вечное сияние чистого разума» и метафору с расцветающим кактусом — жаль, что её иногда проговаривают вслух, но хотя бы не каждый раз, когда кактус появляется в кадре. И главное — пробивало на слёзы даже на не любовных и не самых драматических сценах, просто за счёт продуманности подачи без навязанного надрыва.",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/61323",
+    "shiki_id": 61323,
+    "episodes": 12,
+    "duration": 23,
+    "year": 2026,
+    "genres": [
+      "Сёнен",
+      "Романтика",
+      "Школа",
+      "Драма"
+    ],
+    "updated_at": "2026-12-22T18:50:14.615922Z"
+  },
+  {
+    "id": 445,
+    "title": "Призматическое рондо",
+    "title_orig": "Prism Rondo",
+    "score": 0.0,
+    "status": "completed",
+    "tier": "unrated",
+    "poster_url": "https://shikimori.io/uploads/poster/animes/63019/main_alt-b38750060390a8617b1d6b4ec54e16cc.jpeg",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/63019",
+    "shiki_id": 63019,
+    "episodes": 20,
+    "duration": 26,
+    "year": 2026,
+    "genres": [
+      "Драма",
+      "Романтика",
+      "Исторический"
+    ],
+    "updated_at": "2026-12-22T18:50:14.615922Z"
+  },
+  {
+    "id": 446,
+    "title": "Свадьба светлячков",
+    "title_orig": "Hotaru no Yomeiri",
+    "score": 0.0,
+    "status": "watching",
+    "tier": "unrated",
+    "poster_url": "https://shikimori.io/uploads/poster/animes/63293/main_alt-e0b48784831d9235082105f9aaeaa9b5.jpeg",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/63293",
+    "shiki_id": 63293,
+    "episodes": 12,
+    "duration": 22,
+    "year": 2026,
+    "genres": [
+      "Драма",
+      "Романтика",
+      "Исторический"
+    ],
+    "updated_at": "2026-12-22T18:50:14.615922Z"
+  },
+  {
+    "id": 447,
+    "title": "Ледяная стена",
+    "title_orig": "Koori no Jouheki",
+    "score": 0.0,
+    "status": "completed",
+    "tier": "unrated",
+    "poster_url": "https://shikimori.io/uploads/poster/animes/60852/main_alt-8919a5e64b2fb3af2edcf7c8537d8125.jpeg",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/60852",
+    "shiki_id": 60852,
+    "episodes": 14,
+    "duration": 23,
+    "year": 2026,
+    "genres": [
+      "Драма",
+      "Романтика",
+      "Школа",
+      "Повседневность"
+    ],
+    "updated_at": "2026-12-22T18:50:14.615922Z"
+  },
+  {
+    "id": 448,
+    "title": "Ледяная стена 2",
+    "title_orig": "Koori no Jouheki 2nd Season",
+    "score": 0.0,
+    "status": "watching",
+    "tier": "unrated",
+    "poster_url": "https://shikimori.io/uploads/poster/animes/64534/main_alt-b5f6fd7962c537050c2bd82958d8bda7.jpeg",
+    "review": "История захватила, приятно смотрится за счёт лоска и внимания к костюмам/образам на уровне Netflix-релиза — хотя до планки «Голубой шкатулки» в этом смысле всё же чуть не дотягивает.",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/64534",
+    "shiki_id": 64534,
+    "episodes": 13,
+    "duration": 23,
+    "year": 2026,
+    "genres": [
+      "Драма",
+      "Романтика",
+      "Школа",
+      "Повседневность"
+    ],
+    "updated_at": "2026-12-22T18:50:14.615922Z"
+  },
+  {
+    "id": 449,
+    "title": "Я ведьма, которую возлюбленный попросил создать любовное зелье",
+    "title_orig": "Doumo, Suki na Hito ni Horegusuri wo Irai sareta Majo desu.",
+    "score": 0.0,
+    "status": "watching",
+    "tier": "unrated",
+    "poster_url": "https://shikimori.io/uploads/poster/animes/63409/main_alt-9f31d47700616caf8bd2d7076a012df7.jpeg",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/63409",
+    "shiki_id": 63409,
+    "episodes": 12,
+    "duration": 23,
+    "year": 2026,
+    "genres": [
+      "Фэнтези",
+      "Романтика",
+      "Дзёсей"
+    ],
+    "updated_at": "2026-12-22T18:50:14.615922Z"
   }
 ]
