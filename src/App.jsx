@@ -4,6 +4,7 @@ import useMotionPreference from './utils/useMotionPreference';
 import animeData from './data/animeData.json';
 import cinemaUrl from './data/cinemaData.json?url';
 import { TIER_CONFIG, CINEMA_TIER_CONFIG } from './utils/tierHelpers';
+import { compareArchiveOrder } from './utils/archiveOrder';
 import useTheme from './utils/useTheme';
 import Masthead, { CuratorTools } from './components/Masthead';
 import Catalog from './components/Catalog';
@@ -98,7 +99,7 @@ export default function App() {
   const search = useRef(null);
   const filtered = useMemo(() => {
     const result = items.filter(item => matches(item, route, tiers));
-    if (route.sort !== 'all') result.sort(orders[route.sort]);
+    result.sort(route.sort === 'all' ? compareArchiveOrder : orders[route.sort]);
     return result;
   }, [items, route, tiers]);
   const hasFilters = Object.keys(clearFilters).some(key => route[key] !== defaults[key]);
