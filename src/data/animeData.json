@@ -9450,7 +9450,7 @@
     "title": "Голубая шкатулка 2",
     "title_orig": "Ao no Hako Season 2",
     "score": 10.0,
-    "status": "watching",
+    "status": "completed",
     "tier": "S+",
     "poster_url": "https://shikimori.io/uploads/poster/animes/61323/main_alt-c3cc9552588a6595110a6dd00167686b.jpeg",
     "review": "Второй сезон ещё не закончен, но уже ощущается сильнее первого — явный кандидат на десятку с небольшим плюсом. Редкий любовный треугольник, который не бесит: проигравшую героиню здесь не делают намеренно хуже главной, она классно развита и показана (а в моём дубляже у неё вообще один из лучших голосов, что я слышал) — единственный треугольник из всего просмотренного, где я бы реально выбрал её.\n\nПомимо романтики цепляют живые диалоги, понятная мотивация и фоновые персонажи — работа по костюмам и причёскам на уровне: одежда реально передаёт характер и настроение сцены. Отдельный респект за картинку с уместным 3D, плотный звук (в спортивных сценах веришь каждому движению), музыку, омаж на «Вечное сияние чистого разума» и метафору с расцветающим кактусом — жаль, что её иногда проговаривают вслух, но хотя бы не каждый раз, когда кактус появляется в кадре. И главное — пробивало на слёзы даже на не любовных и не самых драматических сценах, просто за счёт продуманности подачи без навязанного надрыва.",
@@ -9466,7 +9466,7 @@
       "Школа",
       "Драма"
     ],
-    "updated_at": "2026-12-22T18:50:14.615922Z"
+    "updated_at": "2026-12-23T18:02:52.790197Z"
   },
   {
     "id": 445,
@@ -9516,9 +9516,9 @@
     "id": 447,
     "title": "Ледяная стена",
     "title_orig": "Koori no Jouheki",
-    "score": 0.0,
+    "score": 8.0,
     "status": "completed",
-    "tier": "unrated",
+    "tier": "A",
     "poster_url": "https://shikimori.io/uploads/poster/animes/60852/main_alt-8919a5e64b2fb3af2edcf7c8537d8125.jpeg",
     "review": "",
     "url_animego": "",
@@ -9533,15 +9533,15 @@
       "Школа",
       "Повседневность"
     ],
-    "updated_at": "2026-12-22T18:50:14.615922Z"
+    "updated_at": "2026-12-23T18:02:52.790197Z"
   },
   {
     "id": 448,
     "title": "Ледяная стена 2",
     "title_orig": "Koori no Jouheki 2nd Season",
-    "score": 0.0,
-    "status": "watching",
-    "tier": "unrated",
+    "score": 8.0,
+    "status": "completed",
+    "tier": "A",
     "poster_url": "https://shikimori.io/uploads/poster/animes/64534/main_alt-b5f6fd7962c537050c2bd82958d8bda7.jpeg",
     "review": "",
     "url_animego": "",
@@ -9556,7 +9556,7 @@
       "Школа",
       "Повседневность"
     ],
-    "updated_at": "2026-12-22T18:50:14.615922Z"
+    "updated_at": "2026-12-23T18:02:52.790197Z"
   },
   {
     "id": 449,
@@ -9579,5 +9579,344 @@
       "Дзёсей"
     ],
     "updated_at": "2026-12-22T18:50:14.615922Z"
+  },
+  {
+    "id": 450,
+    "title": "Райский поцелуй",
+    "title_orig": "Paradise Kiss",
+    "score": 10.9,
+    "status": "completed",
+    "tier": "S+",
+    "poster_url": "https://shikimori.io/system/animes/original/322.jpg?1711968505",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/322",
+    "shiki_id": 322,
+    "episodes": 12,
+    "duration": 24,
+    "year": 2005,
+    "genres": [
+      "Дзёсей",
+      "Романтика",
+      "Школа",
+      "Драма"
+    ],
+    "updated_at": "2026-12-23T18:02:52.790197Z"
+  },
+  {
+    "id": 451,
+    "title": "Любовь похожа на прошедший дождь",
+    "title_orig": "Koi wa Ameagari no You ni",
+    "score": 0.0,
+    "status": "completed",
+    "tier": "unrated",
+    "poster_url": "https://shikimori.io/system/animes/original/34984.jpg?1711959222",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/34984",
+    "shiki_id": 34984,
+    "episodes": 12,
+    "duration": 22,
+    "year": 2018,
+    "genres": [
+      "Сэйнэн",
+      "Романтика",
+      "Драма",
+      "Работа"
+    ],
+    "updated_at": "2026-12-23T18:02:52.790197Z"
+  },
+  {
+    "id": 452,
+    "title": "История о перекуре за супермаркетом",
+    "title_orig": "Super no Ura de Yani Suu Futari",
+    "score": 0.0,
+    "status": "completed",
+    "tier": "unrated",
+    "poster_url": "https://shikimori.io/uploads/poster/animes/62076/main_alt-d79ac691463b536120322c6b2c89eba1.jpeg",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/62076",
+    "shiki_id": 62076,
+    "episodes": 12,
+    "duration": 23,
+    "year": 2026,
+    "genres": [
+      "Сэйнэн",
+      "Романтика",
+      "Комедия",
+      "Повседневность"
+    ],
+    "updated_at": "2026-12-23T18:02:52.790197Z"
+  },
+  {
+    "id": 453,
+    "title": "Опасность в моём сердце. Фильм",
+    "title_orig": "Boku no Kokoro no Yabai Yatsu Movie",
+    "score": 0.0,
+    "status": "completed",
+    "tier": "unrated",
+    "poster_url": "https://shikimori.io/uploads/poster/animes/59985/main_alt-00c81b07fcfd4005a584ce05c252288b.jpeg",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/59985",
+    "shiki_id": 59985,
+    "episodes": 1,
+    "duration": 101,
+    "year": 2026,
+    "genres": [
+      "Сёнен",
+      "Романтика",
+      "Комедия",
+      "Школа"
+    ],
+    "updated_at": "2026-12-23T18:02:52.790197Z"
+  },
+  {
+    "id": 454,
+    "title": "Ты и я — полные противоположности",
+    "title_orig": "Seihantai na Kimi to Boku",
+    "score": 0.0,
+    "status": "watching",
+    "tier": "unrated",
+    "poster_url": "https://shikimori.io/uploads/poster/animes/60371/main_alt-06738666342ca8b6f144efef806b7ae0.jpeg",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/60371",
+    "shiki_id": 60371,
+    "episodes": 12,
+    "duration": 24,
+    "year": 2026,
+    "genres": [
+      "Сёнен",
+      "Романтика",
+      "Комедия",
+      "Школа"
+    ],
+    "updated_at": "2026-12-23T18:02:52.790197Z"
+  },
+  {
+    "id": 455,
+    "title": "Ты и я — полные противоположности 2",
+    "title_orig": "Seihantai na Kimi to Boku 2nd Season",
+    "score": 0.0,
+    "status": "watching",
+    "tier": "unrated",
+    "poster_url": "https://shikimori.io/uploads/poster/animes/63832/main_alt-d317f2ed10cc96ebf29264d73f696775.jpeg",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/63832",
+    "shiki_id": 63832,
+    "episodes": 13,
+    "duration": 24,
+    "year": 2026,
+    "genres": [
+      "Сёнен",
+      "Романтика",
+      "Комедия",
+      "Школа"
+    ],
+    "updated_at": "2026-12-23T18:02:52.790197Z"
+  },
+  {
+    "id": 456,
+    "title": "Ежемесячное сёдзё Нодзаки: Дополнительные эпизоды",
+    "title_orig": "Gekkan Shoujo Nozaki-kun Specials",
+    "score": 0.0,
+    "status": "completed",
+    "tier": "unrated",
+    "poster_url": "https://shikimori.io/system/animes/original/27633.jpg?1711950574",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/27633",
+    "shiki_id": 27633,
+    "episodes": 6,
+    "duration": 3,
+    "year": 2014,
+    "genres": [
+      "Комедия",
+      "Романтика",
+      "Школа"
+    ],
+    "updated_at": "2026-12-23T18:02:52.790197Z"
+  },
+  {
+    "id": 457,
+    "title": "Волчица и чёрный принц: Назревающие сомнения — Случайный поцелуй",
+    "title_orig": "Ookami Shoujo to Kuro Ouji: Gishinanki – Happening Kiss",
+    "score": 0.0,
+    "status": "completed",
+    "tier": "unrated",
+    "poster_url": "https://shikimori.io/system/animes/original/28299.jpg?1711967721",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/28299",
+    "shiki_id": 28299,
+    "episodes": 1,
+    "duration": 23,
+    "year": 2015,
+    "genres": [
+      "Сёдзё",
+      "Комедия",
+      "Романтика",
+      "Школа"
+    ],
+    "updated_at": "2026-12-23T18:02:52.790197Z"
+  },
+  {
+    "id": 458,
+    "title": "Радужные дни: После школы",
+    "title_orig": "Nijiiro Days: Houkago Special",
+    "score": 0.0,
+    "status": "completed",
+    "tier": "unrated",
+    "poster_url": "https://shikimori.io/system/animes/original/33102.jpg?1711966228",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/33102",
+    "shiki_id": 33102,
+    "episodes": 1,
+    "duration": 13,
+    "year": 2016,
+    "genres": [
+      "Сёдзё",
+      "Комедия",
+      "Романтика",
+      "Школа"
+    ],
+    "updated_at": "2026-12-23T18:02:52.790197Z"
+  },
+  {
+    "id": 459,
+    "title": "Кэрол и Тьюсдей: Мемуары Гаса и Родди",
+    "title_orig": "Carole & Tuesday: Gus to Roddy no Kaisouroku",
+    "score": 0.0,
+    "status": "completed",
+    "tier": "unrated",
+    "poster_url": "https://shikimori.io/system/animes/original/39999.jpg?1711945393",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/39999",
+    "shiki_id": 39999,
+    "episodes": 1,
+    "duration": 22,
+    "year": 2019,
+    "genres": [
+      "Романтика",
+      "Драма",
+      "Музыка",
+      "Фантастика"
+    ],
+    "updated_at": "2026-12-23T18:02:52.790197Z"
+  },
+  {
+    "id": 460,
+    "title": "Удзаки хочет тусоваться! 2",
+    "title_orig": "Uzaki-chan wa Asobitai! Double",
+    "score": 8.0,
+    "status": "completed",
+    "tier": "A",
+    "poster_url": "https://shikimori.io/system/animes/original/42962.jpg?1711979624",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/42962",
+    "shiki_id": 42962,
+    "episodes": 13,
+    "duration": 23,
+    "year": 2022,
+    "genres": [
+      "Комедия"
+    ],
+    "updated_at": "2026-12-23T18:02:52.790197Z"
+  },
+  {
+    "id": 461,
+    "title": "Класс убийц: Время встречи",
+    "title_orig": "Ansatsu Kyoushitsu: Deai no Jikan",
+    "score": 0.0,
+    "status": "completed",
+    "tier": "unrated",
+    "poster_url": "https://shikimori.io/system/animes/original/28405.jpg?1711941433",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/28405",
+    "shiki_id": 28405,
+    "episodes": 1,
+    "duration": 10,
+    "year": 2014,
+    "genres": [
+      "Сёнен",
+      "Комедия",
+      "Школа",
+      "Экшен"
+    ],
+    "updated_at": "2026-12-23T18:02:52.790197Z"
+  },
+  {
+    "id": 462,
+    "title": "Ежемесячное сёдзё Нодзаки",
+    "title_orig": "Gekkan Shoujo Nozaki-kun",
+    "score": 0.0,
+    "status": "completed",
+    "tier": "unrated",
+    "poster_url": "https://shikimori.io/system/animes/original/23289.jpg?1711952127",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/23289",
+    "shiki_id": 23289,
+    "episodes": 12,
+    "duration": 24,
+    "year": 2014,
+    "genres": [
+      "Комедия",
+      "Романтика",
+      "Школа"
+    ],
+    "updated_at": "2026-12-23T18:02:52.790197Z"
+  },
+  {
+    "id": 463,
+    "title": "Спой для меня «Вчера»",
+    "title_orig": "Yesterday wo Utatte",
+    "score": 8.0,
+    "status": "completed",
+    "tier": "A",
+    "poster_url": "https://shikimori.io/system/animes/original/39710.jpg?1711982415",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/39710",
+    "shiki_id": 39710,
+    "episodes": 12,
+    "duration": 23,
+    "year": 2020,
+    "genres": [
+      "Сэйнэн",
+      "Романтика",
+      "Драма"
+    ],
+    "updated_at": "2026-12-23T18:02:52.790197Z"
+  },
+  {
+    "id": 464,
+    "title": "Яркая Тихая",
+    "title_orig": "Chihayafuru",
+    "score": 0.0,
+    "status": "completed",
+    "tier": "unrated",
+    "poster_url": "https://shikimori.io/system/animes/original/10800.jpg?1711945989",
+    "review": "",
+    "url_animego": "",
+    "url_shikimori": "https://shikimori.io/animes/10800",
+    "shiki_id": 10800,
+    "episodes": 25,
+    "duration": 22,
+    "year": 2011,
+    "genres": [
+      "Дзёсей",
+      "Школа",
+      "Драма",
+      "Спорт"
+    ],
+    "updated_at": "2026-12-23T18:02:52.790197Z"
   }
 ]
